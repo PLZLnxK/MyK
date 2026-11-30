@@ -180,10 +180,9 @@ function alActivar(el, fn) {
 })();
 
 // Lluvia de corazones (la usan el muérdago y algunos días del calendario)
-function lluviaDeCorazones() {
+function lluviaDeCorazones(simbolos = ['❤', '♥', '❤', '✦']) {
     const hearts = document.getElementById('hearts');
     if (!hearts || reduceMotion) return;
-    const simbolos = ['❤', '♥', '❤', '✦'];
     for (let i = 0; i < 40; i++) {
         const h = document.createElement('span');
         h.className = 'heart';
@@ -246,8 +245,8 @@ function lluviaDeCorazones() {
 // 9. CALENDARIO DE ADVIENTO
 // Cada puertita se abre en su día (hora de Ciudad de México)
 // y se queda abierta después. Para cambiar una sorpresa, edita
-// su línea en ADVIENTO. Tipos: mensaje, vale, reto, recuerdo.
-// En "recuerdo", foto es el número de la foto en FOTOS.
+// su línea en ADVIENTO. Tipos: mensaje, vale, reto y los
+// especiales frasco, pregunta, sobres, pinata, rasca y contrato.
 // =========================================================
 const ADVIENTO_ANIO = 2026;
 const ADVIENTO_ZONA = 'America/Mexico_City';
@@ -257,7 +256,7 @@ const ADVIENTO = [
         'Hoy se abre la primera puertita de nuestro calendario. Cada día de este mes vas a encontrar algo detrás de una: un mensaje, un vale, un reto o un recuerdo nuestro.',
         'No se vale hacer trampa ni abrir las de mañana. Aunque, conociéndote, ya lo intentaste. Te amo, mi niña.'] },
     /* 2 */ { tipo: 'vale', titulo: 'Vale por una noche de películas', texto: 'Tú eliges la película navideña (aunque sea la más cursi del mundo). Yo pongo las cobijas, las palomitas y el hombro para que te recargues.', valido: 'cualquier noche fría' },
-    /* 3 */ { tipo: 'recuerdo', foto: 1, texto: 'Empezamos el mes volviendo al principio. Cada vez que veo esta foto me acuerdo de lo bonito que es coleccionar primeras veces contigo.' },
+    /* 3 */ { tipo: 'frasco', titulo: 'El frasco de razones', texto: 'Este frasco está lleno de razones por las que te amo. Toca el frasco para sacar una. Puedes sacar todas las que quieras, todos los días.' },
     /* 4 */ { tipo: 'reto', titulo: 'Selfie sin filtro', texto: 'Mándame una selfie ahorita mismo, justo como estés: despeinada, en pijama, con cara de sueño. Te apuesto lo que quieras a que aun así me vas a encantar.' },
     /* 5 */ { tipo: 'mensaje', titulo: 'Cinco cosas que amo de ti', texto: [
         '1. Tu risa, que se contagia aunque no sepa de qué te ríes.',
@@ -267,7 +266,10 @@ const ADVIENTO = [
         '5. Que me hagas sentir en casa en cualquier lugar.'] },
     /* 6 */ { tipo: 'vale', titulo: 'Vale por unos tacos de Beto', texto: 'Porque hay amor en los tacos de Beto, y hoy invito yo. Pide los que quieras, sin culpa y con extra salsa.', valido: 'cuando se te antojen' },
     /* 7 */ { tipo: 'reto', titulo: 'Nuestra canción del día', texto: 'Elige una canción que te recuerde a nosotros y mándamela. Hoy la voy a escuchar en repetición pensando en ti.' },
-    /* 8 */ { tipo: 'recuerdo', foto: 8, texto: 'De todas las casualidades del mundo, coincidir contigo es mi favorita.' },
+    /* 8 */ { tipo: 'pregunta', titulo: 'Preguntas para esta noche', texto: 'Hoy no hay regalo, hay plática. Contéstame estas tres preguntas en persona o por llamada, y yo te contesto las mismas:', preguntas: [
+        '¿Qué fue lo primero que pensaste de mí?',
+        'Si mañana pudiéramos despertar en cualquier lugar del mundo, ¿dónde sería?',
+        '¿Qué es algo que nunca te he dicho que quieres escuchar?'] },
     /* 9 */ { tipo: 'mensaje', titulo: 'Un poema chiquito', texto: [
         'Afuera hace frío,<br>adentro no tanto,<br>porque traigo en el pecho<br>tu nombre y tu encanto.',
         'Que caiga la nieve,<br>que apaguen la luz,<br>mi calor favorito<br>siempre vas a ser tú.'] },
@@ -277,9 +279,13 @@ const ADVIENTO = [
         'Si fueras un adorno del árbol, serías la esfera que todos miran primero, la que brilla más cuando se apagan las luces.',
         'Y yo sería el gancho chiquito que nadie ve, pero que no te suelta por nada del mundo.'] },
     /* 13 */ { tipo: 'vale', titulo: 'Vale por un día a tu manera', texto: 'Hoy tú decides todo: a dónde vamos, qué comemos, qué vemos. Yo solo digo "sí, mi amor".', valido: 'un día completo' },
-    /* 14 */ { tipo: 'recuerdo', foto: 6, texto: 'A mitad de mes, un recordatorio importante: los mejores planes siempre terminan en comida contigo.' },
+    /* 14 */ { tipo: 'sobres', titulo: 'Ábrelo cuando…', texto: 'Cuatro sobres para los días que los necesites. Puedes abrirlos hoy, o guardarlos para el momento justo.', sobres: [
+        { para: 'estés triste', texto: 'Aquí estoy. No tienes que estar bien todo el tiempo. Llámame, aunque no quieras hablar: me quedo contigo en silencio el tiempo que haga falta.' },
+        { para: 'me extrañes', texto: 'Yo también te estoy extrañando, te lo prometo. Cierra los ojos y piensa en el último abrazo que te di. Ese abrazo te lo debo doble la próxima vez.' },
+        { para: 'no puedas dormir', texto: 'Respira despacio. Imagina que estoy a tu lado, jugando con tu cabello. Mañana va a ser un buen día, y yo voy a estar en él.' },
+        { para: 'estés enojada conmigo', texto: 'Seguramente tienes razón (casi siempre la tienes). Perdóname. Te amo incluso cuando me miras feo, y prometo arreglarlo con tacos y abrazos.' }] },
     /* 15 */ { tipo: 'reto', titulo: 'Retrato de tu novio', texto: 'Dibújame. Sí, aunque salga chueco, aunque parezca papa. Mándame una foto del dibujo, porque va directo a mi colección de tesoros.' },
-    /* 16 */ { tipo: 'recuerdo', foto: 12, texto: 'Hoy empiezan las posadas. Gracias por regalarme nuestra primera, y por todas las que nos faltan juntos.' },
+    /* 16 */ { tipo: 'pinata', titulo: '¡Hoy empiezan las posadas!', texto: 'Dale, dale, dale, no pierdas el tino… Toca la piñata hasta romperla.', premio: 'Vale por ir juntos a una posada este año: ponche, pastorela, villancicos y tú pidiendo posada en mi corazón (aunque ya vives ahí).' },
     /* 17 */ { tipo: 'vale', titulo: 'Vale por un chocolate caliente', texto: 'Hecho por mí, con canela y bombones, servido en la taza que tú elijas. Incluye abrazo mientras se enfría.', valido: 'en una tarde fría' },
     /* 18 */ { tipo: 'mensaje', titulo: 'Lo que le pido al año nuevo', texto: [
         'Que sigas riéndote así de fuerte. Que nunca te falte nada de lo que te hace feliz. Que tengamos más viajes, más comidas, más tonterías y más pláticas hasta tarde.',
@@ -289,7 +295,7 @@ const ADVIENTO = [
     /* 21 */ { tipo: 'mensaje', titulo: 'Hoy es 21', texto: [
         'Un 21 empezó lo nuestro, y hoy, 21 de diciembre, cumplimos 29 meses juntos. Son <strong>883 días</strong> eligiéndote, y los volvería a elegir todos.',
         'Feliz mesiversario, mi amor. Gracias por cada uno de esos días.'], corazones: true },
-    /* 22 */ { tipo: 'recuerdo', foto: 16, texto: 'Ya casi es Navidad, y no se me ocurre mejor lugar para pasarla que este.' },
+    /* 22 */ { tipo: 'rasca', titulo: 'Rasca y gana', texto: 'Raspa con el dedo la parte dorada para descubrir tu premio. Spoiler: todos los boletos ganan.', premio: 'Una cena a la luz de las velas, cocinada por mí', detalle: 'Música, postre y cero celulares incluidos.' },
     /* 23 */ { tipo: 'vale', titulo: 'Vale por envolver regalos juntos', texto: 'Yo pongo la cinta, las tijeras y las ganas. Tú pones la paciencia cuando me quede chueco el moño.', valido: 'antes de Navidad' },
     /* 24 */ { tipo: 'mensaje', titulo: 'Nochebuena', texto: [
         'Mi amor: esta noche todos hablan de regalos, de luces y de cenas. Yo solo puedo pensar en lo afortunado que soy de tenerte.',
@@ -299,7 +305,13 @@ const ADVIENTO = [
     /* 26 */ { tipo: 'reto', titulo: 'Día de cobijas', texto: 'Hoy toca recalentado y descanso. El reto es no salir de las cobijas hasta mediodía... juntos, de preferencia.' },
     /* 27 */ { tipo: 'vale', titulo: 'Vale por un desayuno en la cama', texto: 'Café o chocolate, pan dulce y lo que se te antoje, servido en la cama por tu mesero personal.', valido: 'un domingo cualquiera' },
     /* 28 */ { tipo: 'vale', titulo: '¡Inocente palomita!', texto: 'Hoy no hay sorpresa... Mentira. Hoy es Día de los Inocentes, y por haber caído te toca un beso doble. Otro más si pones cara de enojada.', valido: 'solo si caíste' },
-    /* 29 */ { tipo: 'recuerdo', foto: 13, texto: 'A punto de terminar el año, lo único que tengo es gratitud por todos los suspiros que me has sacado.' },
+    /* 29 */ { tipo: 'contrato', titulo: 'Contrato de novios para el próximo año', texto: 'Antes de que termine el año, hay que dejar las cosas por escrito. Lee con cuidado y firma abajo.', clausulas: [
+        'Ella tiene derecho a robarse las cobijas. Él tiene derecho a quejarse, pero no a recuperarlas.',
+        'Los abrazos no tienen límite diario.',
+        'Toda pelea se termina antes de dormir, de preferencia con un beso.',
+        'La última papa, el último taco y el último pedazo de pastel se comparten.',
+        'Él se compromete a hacerla reír por lo menos una vez al día.',
+        'Este contrato se renueva solo, cada año, para siempre.'] },
     /* 30 */ { tipo: 'mensaje', titulo: 'Gracias por este año', texto: [
         'Gracias por cada día de este año: por los buenos, que fueron muchísimos, y por los difíciles, que fueron más ligeros porque estabas tú.',
         'Si el próximo año se parece aunque sea un poquito a lo que viví contigo en este, va a ser un gran año.'] },
@@ -308,11 +320,35 @@ const ADVIENTO = [
         'Prometo que vamos a cumplir esos tres planes y muchos más. Feliz año nuevo, mi amor. Nos vemos a las doce, con un beso.'], firma: 'Te amo, Mariana', corazones: true },
 ];
 
+// Razones del frasco (día 3)
+const RAZONES = [
+    'Porque tu risa me arregla cualquier día.',
+    'Porque contigo hasta esperar en una fila es divertido.',
+    'Porque me haces querer ser mejor.',
+    'Porque me escuchas aunque te cuente lo mismo tres veces.',
+    'Porque te ves preciosa recién despierta (aunque digas que no).',
+    'Porque eres valiente, aunque a veces no lo sientas.',
+    'Porque me cuidas sin que te lo pida.',
+    'Porque tus abrazos tienen la medida exacta.',
+    'Porque compartes tu comida conmigo (casi siempre).',
+    'Porque contigo puedo ser yo, sin filtros.',
+    'Porque haces que lo normal se sienta especial.',
+    'Porque cuando me miras, me siento en casa.',
+    'Porque eres la persona más bonita que conozco, por dentro y por fuera.',
+    'Porque me aguantas mis chistes malos y hasta te ríes.',
+    'Porque cada día contigo es mi favorito.',
+    'Porque eres mi mejor amiga y mi novia al mismo tiempo.',
+    'Porque me haces sentir afortunado sin hacer nada.',
+    'Porque contigo el futuro se ve bonito.',
+    'Porque sí. Porque eres tú. Porque siempre vas a ser tú.',
+    'Porque te amo, y no me alcanzaría un frasco para explicarlo.',
+];
+
 (function calendarioDeAdviento() {
     const grid = document.getElementById('advent-grid');
     if (!grid) return;
 
-    const ICONOS = { mensaje: '💌', vale: '🎟️', reto: '⭐', recuerdo: '📷' };
+    const ICONOS = { mensaje: '💌', vale: '🎟️', reto: '⭐', frasco: '🫙', pregunta: '💭', sobres: '✉️', pinata: '🪅', rasca: '🍀', contrato: '📜' };
     const GUARDADO = 'adviento-abiertas-' + ADVIENTO_ANIO;
     const hint = document.getElementById('advent-hint');
     const progreso = document.getElementById('advent-progress');
@@ -363,18 +399,77 @@ const ADVIENTO = [
                 <p>${s.texto}</p>
                 <p class="challenge-foot">Cuando lo cumplas, mándame un "reto cumplido"&nbsp;✓</p>
             </div>`;
-        if (s.tipo === 'recuerdo') {
-            const foto = FOTOS[s.foto - 1];
-            return `
-            <div class="memory">
-                <p class="eyebrow">Día ${n} · un recuerdo</p>
-                <figure class="polaroid">
-                    <img src="${foto.src}" alt="${foto.texto}">
-                    <figcaption><span class="num">Nº ${String(s.foto).padStart(2, '0')}</span>${foto.texto}</figcaption>
-                </figure>
-                <p class="memory-text">${s.texto}</p>
+        if (s.tipo === 'frasco') return `
+            <div class="special jar-card">
+                <p class="eyebrow">Día ${n} · algo especial</p>
+                <h3>${s.titulo}</h3>
+                <p>${s.texto}</p>
+                <button class="jar" id="jar" type="button" aria-label="Sacar una razón del frasco">
+                    <span class="jar-lid" aria-hidden="true"></span>
+                    <span class="jar-body" aria-hidden="true">❤ ♥ ❤<br>♥ ❤ ♥<br>❤ ♥ ❤</span>
+                </button>
+                <p class="jar-note" id="jar-note" aria-live="polite">Toca el frasco ✨</p>
+                <p class="jar-count" id="jar-count"></p>
             </div>`;
-        }
+        if (s.tipo === 'pregunta') return `
+            <div class="special">
+                <p class="eyebrow">Día ${n} · para platicar</p>
+                <h3>${s.titulo}</h3>
+                <p>${s.texto}</p>
+                <ol class="questions">${s.preguntas.map(q => `<li>${q}</li>`).join('')}</ol>
+                <p class="challenge-foot">Yo ya sé mis respuestas. Quiero escuchar las tuyas.</p>
+            </div>`;
+        if (s.tipo === 'sobres') return `
+            <div class="special">
+                <p class="eyebrow">Día ${n} · para guardar</p>
+                <h3>${s.titulo}</h3>
+                <p>${s.texto}</p>
+                <div class="envelopes">${s.sobres.map((o, i) => `
+                    <button class="envelope" type="button" data-i="${i}">
+                        <span class="env-label">Ábrelo cuando<br><b>${o.para}</b></span>
+                        <span class="env-text">${o.texto}</span>
+                    </button>`).join('')}
+                </div>
+            </div>`;
+        if (s.tipo === 'pinata') return `
+            <div class="special">
+                <p class="eyebrow">Día ${n} · posadas</p>
+                <h3>${s.titulo}</h3>
+                <p id="pinata-text">${s.texto}</p>
+                <button class="pinata" id="pinata" type="button" aria-label="Pegarle a la piñata">🪅</button>
+                <p class="pinata-hits" id="pinata-hits">0 de 7 golpes</p>
+                <div class="pinata-prize" id="pinata-prize" hidden>
+                    <p class="eyebrow">¡La rompiste!</p>
+                    <p>${s.premio}</p>
+                </div>
+            </div>`;
+        if (s.tipo === 'rasca') return `
+            <div class="special">
+                <p class="eyebrow">Día ${n} · boleto premiado</p>
+                <h3>${s.titulo}</h3>
+                <p>${s.texto}</p>
+                <div class="scratch">
+                    <div class="scratch-prize">
+                        <span class="eyebrow">Ganaste</span>
+                        <b>${s.premio}</b>
+                        <small>${s.detalle}</small>
+                    </div>
+                    <canvas class="scratch-cover" id="scratch-cover" aria-label="Raspa aquí"></canvas>
+                </div>
+            </div>`;
+        if (s.tipo === 'contrato') return `
+            <div class="santa-letter contract">
+                <p class="letter-head">${fecha} · documento oficial</p>
+                <h3>${s.titulo}</h3>
+                <p>${s.texto}</p>
+                <ol>${s.clausulas.map(c => `<li>${c}</li>`).join('')}</ol>
+                <div class="signatures">
+                    <div><span class="sig">Tu novio</span><small>Firma de él</small></div>
+                    <div><span class="sig" id="sig-ella"></span><small>Firma de ella</small></div>
+                </div>
+                <button class="sign-btn" id="sign-btn" type="button">Firmar ✍️</button>
+                <span class="stamp" id="stamp" hidden>Aprobado ❤</span>
+            </div>`;
         return `
             <div class="santa-letter">
                 <p class="letter-head">${fecha}</p>
@@ -382,6 +477,97 @@ const ADVIENTO = [
                 ${s.texto.map(t => `<p>${t}</p>`).join('')}
                 <p class="letter-sign">${s.firma || 'Con todo mi amor'}</p>
             </div>`;
+    }
+
+    // Partes interactivas de las sorpresas especiales
+    function activar(s) {
+        const $ = (id) => document.getElementById(id);
+        if (s.tipo === 'frasco') {
+            let bolsa = [];
+            let sacadas = 0;
+            $('jar').addEventListener('click', () => {
+                if (!bolsa.length) bolsa = [...RAZONES].sort(() => Math.random() - 0.5);
+                const jar = $('jar');
+                jar.classList.remove('shake'); void jar.offsetWidth; jar.classList.add('shake');
+                const nota = $('jar-note');
+                nota.textContent = bolsa.pop();
+                nota.classList.remove('pop'); void nota.offsetWidth; nota.classList.add('pop');
+                sacadas++;
+                $('jar-count').textContent = sacadas < RAZONES.length
+                    ? `Razón ${sacadas} de ${RAZONES.length}… y las que no caben en el frasco`
+                    : 'Ya las sacaste todas. Mañana se vuelve a llenar.';
+            });
+        }
+        if (s.tipo === 'sobres') {
+            secretContent.querySelectorAll('.envelope').forEach(env =>
+                env.addEventListener('click', () => env.classList.toggle('open')));
+        }
+        if (s.tipo === 'pinata') {
+            let golpes = 0;
+            const pinata = $('pinata');
+            pinata.addEventListener('click', () => {
+                if (golpes >= 7) return;
+                golpes++;
+                pinata.classList.remove('hit'); void pinata.offsetWidth; pinata.classList.add('hit');
+                $('pinata-hits').textContent = `${golpes} de 7 golpes`;
+                if (golpes === 7) {
+                    pinata.classList.add('broken');
+                    setTimeout(() => { pinata.hidden = true; }, 700);
+                    $('pinata-hits').textContent = '';
+                    $('pinata-text').textContent = 'Ya se rompió la piñata… ¡y salió esto!';
+                    $('pinata-prize').hidden = false;
+                    lluviaDeCorazones(['🍬', '🍭', '🍊', '🥜', '❤', '🍬']);
+                }
+            });
+        }
+        if (s.tipo === 'rasca') {
+            const canvas = $('scratch-cover');
+            const ctx = canvas.getContext('2d');
+            const r = { width: canvas.offsetWidth, height: canvas.offsetHeight };
+            canvas.width = r.width; canvas.height = r.height;
+            const g = ctx.createLinearGradient(0, 0, r.width, r.height);
+            g.addColorStop(0, '#C9A24B'); g.addColorStop(0.5, '#F7D774'); g.addColorStop(1, '#B88A2E');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, r.width, r.height);
+            ctx.fillStyle = 'rgba(90, 60, 10, 0.55)';
+            ctx.font = '600 15px Outfit, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('✦ RASPA AQUÍ ✦', r.width / 2, r.height / 2 + 5);
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = '#000';
+            let raspando = false, trazos = 0;
+            const raspar = (e) => {
+                if (!raspando) return;
+                const b = canvas.getBoundingClientRect();
+                ctx.beginPath();
+                ctx.arc((e.clientX - b.left) * canvas.width / b.width, (e.clientY - b.top) * canvas.height / b.height, 24, 0, Math.PI * 2);
+                ctx.fill();
+                if (++trazos % 15 === 0) revisar();
+            };
+            const revisar = () => {
+                const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                let vacios = 0;
+                for (let i = 3; i < px.length; i += 16) if (px[i] === 0) vacios++;
+                if (vacios / (px.length / 16) > 0.45) {
+                    canvas.classList.add('done');
+                    lluviaDeCorazones();
+                    raspando = false;
+                    canvas.style.pointerEvents = 'none';
+                }
+            };
+            canvas.addEventListener('pointerdown', (e) => { raspando = true; canvas.setPointerCapture(e.pointerId); raspar(e); });
+            canvas.addEventListener('pointermove', raspar);
+            canvas.addEventListener('pointerup', () => { raspando = false; revisar(); });
+        }
+        if (s.tipo === 'contrato') {
+            $('sign-btn').addEventListener('click', () => {
+                $('sig-ella').textContent = 'Mariana';
+                $('sig-ella').classList.add('signed');
+                $('sign-btn').hidden = true;
+                $('stamp').hidden = false;
+                lluviaDeCorazones();
+            });
+        }
     }
 
     let toastTimer;
@@ -440,6 +626,7 @@ const ADVIENTO = [
             pintarProgreso();
             setTimeout(() => {
                 abrirSecreto(contenido(n));
+                activar(s);
                 if (s.corazones) lluviaDeCorazones();
             }, yaEstaba || reduceMotion ? 0 : 650);
         });
