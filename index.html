@@ -154,6 +154,18 @@
         <p class="countdown reveal" id="countdown"></p>
     </section>
 
+    <!-- ========== 2.5 CALENDARIO DE ADVIENTO ========== -->
+    <section class="advent" id="adviento">
+        <div class="advent-heading reveal">
+            <p class="eyebrow">Una puertita para cada día de diciembre</p>
+            <h2 class="section-title">Calendario de adviento</h2>
+            <p class="advent-hint" id="advent-hint"></p>
+        </div>
+        <!-- Las 31 puertitas se generan desde la lista ADVIENTO en js/script.js -->
+        <ol class="advent-grid" id="advent-grid"></ol>
+        <p class="advent-progress reveal" id="advent-progress"></p>
+    </section>
+
     <!-- ========== 3. RECUERDOS COLGADOS ========== -->
     <section class="wall" id="recuerdos">
         <div class="wall-heading reveal">
@@ -205,6 +217,9 @@
             <div id="secret-content"></div>
         </div>
     </div>
+
+    <!-- Aviso de puertita cerrada -->
+    <div class="advent-toast" id="advent-toast" role="status" aria-live="polite"></div>
 
     <!-- Lluvia de corazones del muérdago -->
     <div id="hearts" aria-hidden="true"></div>
