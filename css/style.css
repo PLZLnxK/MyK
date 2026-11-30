@@ -755,17 +755,210 @@ button { font: inherit; color: inherit; }
 .challenge h3 { font-family: var(--font-title); font-size: 2.3rem; margin-bottom: 12px; }
 .challenge-foot { text-wrap: balance; margin-top: 16px; font-family: var(--font-hand); font-size: 1.35rem; color: var(--gold-soft); }
 
-.memory {
+.special {
     margin: 10px;
-    padding: 26px 18px 24px;
+    padding: 30px 22px 26px;
     border-radius: 14px;
     text-align: center;
-    background: var(--night-2);
-    border: 1px solid rgba(247, 215, 116, 0.3);
+    background: linear-gradient(165deg, #12352B, var(--night-2));
+    border: 2px solid rgba(247, 215, 116, 0.45);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    line-height: 1.55;
 }
-.memory .eyebrow { margin-bottom: 4px; }
-.memory-text { font-family: var(--font-quote); font-style: italic; font-size: 1.25rem; line-height: 1.45; color: var(--snow); }
+.special .eyebrow { margin-bottom: 8px; }
+.special h3 { font-family: var(--font-title); font-size: 2.2rem; line-height: 1.1; margin-bottom: 12px; }
+
+/* Frasco de razones */
+.jar {
+    display: block;
+    margin: 22px auto 6px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+.jar-lid {
+    display: block;
+    width: 84px; height: 18px;
+    margin: 0 auto -2px;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, #D9A441, #9C6A1C);
+}
+.jar-body {
+    display: block;
+    width: 120px; height: 130px;
+    padding-top: 26px;
+    border-radius: 18px 18px 34px 34px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08) 40%, rgba(255, 255, 255, 0.2));
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    color: #FF4D6D;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    letter-spacing: 6px;
+    text-shadow: 0 0 8px rgba(255, 77, 109, 0.6);
+}
+.jar.shake { animation: nope 0.4s; }
+.jar:focus-visible { outline: 2px solid var(--gold-soft); border-radius: 18px; }
+.jar-note {
+    min-height: 3.2em;
+    font-family: var(--font-hand);
+    font-size: 1.6rem;
+    line-height: 1.2;
+    color: var(--snow);
+    text-wrap: balance;
+}
+.jar-note.pop { animation: rise 0.45s cubic-bezier(.2, 1.3, .4, 1); }
+.jar-count { margin-top: 6px; font-size: 0.8rem; color: var(--gold-soft); }
+
+/* Preguntas */
+.questions { text-align: left; margin: 16px 0 0 22px; }
+.questions li {
+    margin-top: 12px;
+    font-family: var(--font-quote);
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.35;
+}
+.questions li::marker { color: var(--gold-soft); font-family: var(--font-body); font-style: normal; }
+
+/* Ábrelo cuando… */
+.envelopes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.envelope {
+    position: relative;
+    min-height: 110px;
+    padding: 14px 10px;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #3A2A1E;
+    background:
+        linear-gradient(155deg, transparent 49%, rgba(120, 90, 60, 0.18) 50%, transparent 51%),
+        linear-gradient(25deg, transparent 49%, rgba(120, 90, 60, 0.18) 50%, transparent 51%),
+        #FBF4E4;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s;
+}
+.envelope:hover { transform: translateY(-3px); }
+.envelope::after {
+    content: '❤';
+    position: absolute;
+    top: 50%; left: 50%;
+    translate: -50% -50%;
+    color: var(--berry);
+    font-size: 1.2rem;
+    opacity: 0.25;
+}
+.env-label { display: block; font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; color: #8A6E50; position: relative; z-index: 1; }
+.env-label b { display: block; font-family: var(--font-hand); font-size: 1.35rem; letter-spacing: 0; text-transform: none; color: var(--berry-deep); margin-top: 4px; }
+.env-text { display: none; font-family: var(--font-hand); font-size: 1.2rem; line-height: 1.25; margin-top: 8px; }
+.envelope.open { grid-column: 1 / -1; background: #FBF4E4; border-top: 5px solid var(--berry); }
+.envelope.open::after { display: none; }
+.envelope.open .env-text { display: block; animation: rise 0.4s; }
+
+/* Piñata */
+.pinata {
+    display: block;
+    margin: 18px auto 4px;
+    border: 0;
+    background: none;
+    font-size: 5.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transform-origin: 50% -40px;
+    animation: hang 2.5s ease-in-out infinite;
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.4));
+}
+.pinata.hit { animation: pinataHit 0.45s; }
+@keyframes pinataHit { 25% { rotate: -22deg; scale: 0.92; } 60% { rotate: 16deg; } }
+.pinata.broken { animation: pinataBreak 0.7s forwards; pointer-events: none; }
+@keyframes pinataBreak { to { scale: 1.6; rotate: 40deg; opacity: 0; } }
+.pinata[hidden] { display: none; }
+.pinata-hits { font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-soft); min-height: 1.2em; }
+.pinata-prize {
+    margin-top: 4px;
+    padding: 18px;
+    border-radius: 12px;
+    border: 2px dashed rgba(247, 215, 116, 0.8);
+    background: linear-gradient(160deg, #8F0C22, var(--berry));
+    font-family: var(--font-hand);
+    font-size: 1.45rem;
+    line-height: 1.25;
+    animation: rise 0.6s cubic-bezier(.2, 1.3, .4, 1);
+}
+.pinata-prize[hidden] { display: none; }
+.pinata-prize .eyebrow { font-family: var(--font-body); font-size: 0.7rem; color: var(--gold-soft); }
+
+/* Rasca y gana */
+.scratch {
+    position: relative;
+    margin-top: 18px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px dashed rgba(247, 215, 116, 0.8);
+}
+.scratch-prize {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    padding: 18px;
+    background: linear-gradient(160deg, #8F0C22, var(--berry));
+}
+.scratch-prize .eyebrow { margin: 0; color: var(--gold-soft); }
+.scratch-prize b { font-family: var(--font-title); font-size: 1.7rem; line-height: 1.15; }
+.scratch-prize small { font-family: var(--font-hand); font-size: 1.25rem; }
+.scratch-cover { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; transition: opacity 0.6s; }
+.scratch-cover.done { opacity: 0; }
+
+/* Contrato */
+.contract { position: relative; }
+.contract ol { margin: 12px 0 0 24px; }
+.contract li { margin-top: 6px; line-height: 1.3; }
+.signatures { display: flex; gap: 18px; margin-top: 26px; }
+.signatures div { flex: 1; text-align: center; }
+.sig {
+    display: block;
+    min-height: 2.2rem;
+    border-bottom: 1px solid #8A6E50;
+    font-size: 1.7rem;
+    color: #1F3A8A;
+}
+.sig.signed { animation: rise 0.6s; }
+.signatures small { font-family: var(--font-body); font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: #8A6E50; }
+.sign-btn {
+    display: block;
+    margin: 18px auto 0;
+    padding: 10px 24px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--berry);
+    color: var(--snow);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.sign-btn[hidden] { display: none; }
+.stamp {
+    display: block;
+    width: fit-content;
+    margin: 16px auto 0;
+    padding: 6px 12px;
+    border: 3px solid var(--berry);
+    border-radius: 8px;
+    color: var(--berry);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    rotate: -14deg;
+    opacity: 0.85;
+    animation: stamp 0.4s cubic-bezier(.3, 1.6, .5, 1);
+}
+.stamp[hidden] { display: none; }
+@keyframes stamp { from { scale: 2.4; opacity: 0; } }
 
 /* Corazones del muérdago */
 #hearts { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
