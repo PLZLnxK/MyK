@@ -5,6 +5,6 @@
  * regalos solo se guardan en el navegador de quien los deja.
  */
 window.ARBOL_FIREBASE = {
-    apiKey: '',
-    projectId: ''
+    apiKey: 'AIzaSyAEMpO_IphZ7KrEnJYEXJAV8pOUr6RjQJs',
+    projectId: 'arbol-mariana'
 };
