@@ -71,7 +71,12 @@
             const d = this._leer(); const a = d[id];
             a.regalos.push(r); a.envolturas += r.envoltura; this._guardar(d);
         },
-        async regalos(id) { return (this._leer()[id] || { regalos: [] }).regalos; },
+        async regalos(id) { return (this._leer()[id] || { regalos: [] }).regalos.map((r, i) => ({ ...r, id: String(i) })); },
+        async borrarRegalo(id, gid, restantes) {
+            const d = this._leer(); const a = d[id];
+            a.regalos = a.regalos.filter((r, i) => String(i) !== gid);
+            a.envolturas = restantes; this._guardar(d);
+        },
         async llave() { return 'modo-de-prueba'; }
     };
 
@@ -196,8 +201,19 @@
                 const u = await usuario(false);
                 const j = await pedir(`${BASE}/arboles/${id}/regalos?pageSize=300&orderBy=creado`, {}, u);
                 return (j.documents || []).map((d) => ({
+                    id: d.name.split('/').pop(),
                     de: d.fields.de.stringValue, mensaje: d.fields.mensaje.stringValue, envoltura: d.fields.envoltura.stringValue
                 }));
+            },
+            async borrarRegalo(id, gid, restantes) {
+                const u = await usuario(false);
+                await pedir(`${BASE}:commit`, {
+                    method: 'POST',
+                    body: JSON.stringify({ writes: [
+                        { delete: `${DOC}/arboles/${id}/regalos/${gid}` },
+                        { update: { name: `${DOC}/arboles/${id}`, fields: { envolturas: val.s(restantes) } }, updateMask: { fieldPaths: ['envolturas'] } }
+                    ] })
+                }, u);
             },
             async llave() { const s = sesion(); return s && s.refresh; },
             async usarLlave(llave) { try { await refrescar(llave); return true; } catch (e) { return false; } }
@@ -318,7 +334,7 @@
     /* =========================================================
        Interfaz
        ========================================================= */
-    let arbolActual = null, soyDueno = false, listaRegalos = null;
+    let arbolActual = null, soyDueno = false, listaRegalos = null, regaloAbierto = -1;
 
     function toast(msg) {
         const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -342,7 +358,9 @@
     }
 
     function pintar(nuevo) {
-        const a = arbolActual, n = a.envolturas.length;
+        const a = arbolActual;
+        if (listaRegalos) a.envolturas = listaRegalos.map((r) => r.envoltura).join('');
+        const n = a.envolturas.length;
         const abierto = Date.now() >= a.abre;
         const dias = diasPara(a.abre);
         document.title = `El árbol de ${a.nombre}`;
@@ -447,10 +465,26 @@
         const r = listaRegalos[+g.dataset.i];
         if (!r) return;
         r.leido = true;
+        regaloAbierto = +g.dataset.i;
+        $('btn-delete').textContent = 'Borrar este regalo';
         $('open-from').textContent = `De parte de ${r.de}`;
         $('open-msg').textContent = r.mensaje;
         abrirModal('modal-open');
         g.classList.add('opened');
+    });
+
+    // Borrar un regalo feo (toca dos veces para confirmar)
+    $('btn-delete').addEventListener('click', async () => {
+        const b = $('btn-delete'), r = listaRegalos && listaRegalos[regaloAbierto];
+        if (!r) return;
+        if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = '¿Seguro? Toca otra vez para borrarlo'; return; }
+        b.dataset.confirmar = ''; b.disabled = true;
+        const resto = listaRegalos.filter((x, i) => i !== regaloAbierto);
+        try {
+            await api.borrarRegalo(arbolActual.id, r.id, resto.map((x) => x.envoltura).join(''));
+            listaRegalos = resto; cerrarModales(); pintar(false); toast('Regalo borrado');
+        } catch (e) { toast('No se pudo borrar, intenta de nuevo'); }
+        finally { b.disabled = false; }
     });
 
     /* ----- Compartir ----- */
