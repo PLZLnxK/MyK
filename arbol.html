@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Árbol de regalos</title>
+    <meta name="description" content="Déjame un regalo bajo mi árbol. Se abren el 25 de diciembre.">
+    <meta property="og:title" content="Déjame un regalo bajo mi árbol 🎄">
+    <meta property="og:description" content="Escribe un mensaje, envuélvelo y déjalo bajo el árbol. Se abren el 25 de diciembre.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/arbol.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎁</text></svg>">
+</head>
+<body>
+    <div id="snow" aria-hidden="true"></div>
+    <div class="demo-banner" id="demo-banner" hidden>Modo de prueba: los regalos solo se guardan en este navegador.</div>
+
+    <main class="page">
+        <header class="top">
+            <a class="brand" href="./">Nuestra Navidad</a>
+            <span class="countdown" id="countdown"></span>
+        </header>
+
+        <!-- ===== Vista: crear un árbol ===== -->
+        <section class="view" id="view-create" hidden>
+            <h1 class="headline">Tu propio<br><em>árbol de regalos</em></h1>
+            <p class="lead">Crea tu árbol, comparte el link en tu historia y deja que te llenen de regalos. Nadie puede abrirlos antes del <em>25 de diciembre</em>, ni siquiera tú.</p>
+            <form class="create-form" id="create-form" autocomplete="off">
+                <label for="create-name">¿Cómo te llamas?</label>
+                <div class="row">
+                    <input id="create-name" name="nombre" maxlength="24" placeholder="Tu nombre" required>
+                    <button class="btn primary" type="submit">Plantar mi árbol</button>
+                </div>
+                <p class="form-error" id="create-error" role="alert"></p>
+            </form>
+        </section>
+
+        <!-- ===== Vista: un árbol ===== -->
+        <section class="view" id="view-tree" hidden>
+            <h1 class="headline">El árbol de<br><em id="tree-name"></em></h1>
+
+            <div class="stage" id="stage">
+                <svg class="tree" id="tree-svg" viewBox="0 0 400 480" role="img" aria-label="Árbol de Navidad"></svg>
+            </div>
+
+            <div class="status">
+                <p class="status-main" id="status-main"></p>
+                <p class="status-sub" id="status-sub"></p>
+            </div>
+
+            <!-- Para quien visita -->
+            <div class="actions" id="visitor-actions" hidden>
+                <button class="btn primary big" id="btn-leave" type="button">🎁 Dejar un regalo</button>
+                <a class="soft-link" href="arbol">¿Quieres tu propio árbol? Créalo aquí</a>
+            </div>
+
+            <!-- Para la dueña -->
+            <div class="owner-panel" id="owner-actions" hidden>
+                <p class="share-label">Déjame uno aquí:</p>
+                <button class="link-pill" id="btn-copy" type="button"><span id="share-link"></span></button>
+                <div class="row wrap">
+                    <button class="btn primary" id="btn-story" type="button">Imagen para tu historia</button>
+                    <button class="btn ghost" id="btn-share" type="button">Compartir link</button>
+                </div>
+                <details class="key-box">
+                    <summary>🔑 Tu llave secreta (para abrir los regalos desde otro celular)</summary>
+                    <p>Guárdala y no se la mandes a nadie: con ella cualquiera podría abrir tus regalos.</p>
+                    <button class="btn ghost small" id="btn-key" type="button">Copiar mi llave</button>
+                </details>
+            </div>
+        </section>
+
+        <section class="view" id="view-missing" hidden>
+            <h1 class="headline">Este árbol<br><em>no existe</em></h1>
+            <p class="lead">Puede que el link esté incompleto. Pídele que te lo vuelva a mandar.</p>
+            <a class="btn primary" href="arbol">Crear mi propio árbol</a>
+        </section>
+    </main>
+
+    <!-- Envolver un regalo -->
+    <div class="modal" id="modal-leave" hidden>
+        <form class="sheet" id="leave-form" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="leave-title">
+            <button class="close" type="button" data-close aria-label="Cerrar">✕</button>
+            <h2 id="leave-title">Envuelve tu regalo</h2>
+            <div class="preview-gift" id="preview-gift" aria-hidden="true"></div>
+            <fieldset class="wraps" id="wrap-picker">
+                <legend>Papel</legend>
+            </fieldset>
+            <label for="leave-msg">Tu mensaje</label>
+            <textarea id="leave-msg" maxlength="600" rows="5" placeholder="Escríbele algo bonito…" required></textarea>
+            <span class="counter" id="msg-count">0 / 600</span>
+            <label for="leave-from">De parte de</label>
+            <input id="leave-from" maxlength="30" placeholder="Tu nombre" required>
+            <p class="hint">Solo ella podrá abrirlo, y hasta el 25 de diciembre.</p>
+            <p class="form-error" id="leave-error" role="alert"></p>
+            <button class="btn primary big" type="submit">Dejarlo bajo el árbol</button>
+        </form>
+    </div>
+
+    <!-- Abrir un regalo -->
+    <div class="modal" id="modal-open" hidden>
+        <div class="sheet letter" role="dialog" aria-modal="true">
+            <button class="close" type="button" data-close aria-label="Cerrar">✕</button>
+            <p class="letter-from" id="open-from"></p>
+            <p class="letter-msg" id="open-msg"></p>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <canvas id="story-canvas" width="1080" height="1920" hidden></canvas>
+
+    <script src="js/arbol-config.js"></script>
+    <script src="js/arbol.js"></script>
+</body>
+</html>
