@@ -81,7 +81,10 @@
     };
 
     const firebase = (function () {
-        const BASE = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
+        // cfg.emulador = true solo para pruebas locales con el emulador de Firebase
+        const FS = cfg.emulador ? 'http://localhost:8080' : 'https://firestore.googleapis.com';
+        const AUTH = cfg.emulador ? 'http://localhost:9099/' : 'https://';
+        const BASE = `${FS}/v1/projects/${cfg.projectId}/databases/(default)/documents`;
         const DOC = `projects/${cfg.projectId}/databases/(default)/documents`;
         const SESION = 'arbol-sesion';
 
@@ -90,7 +93,7 @@
         function guardarSesion(s) { localStorage.setItem(SESION, JSON.stringify(s)); }
 
         async function refrescar(refresh) {
-            const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${cfg.apiKey}`, {
+            const r = await fetch(`${AUTH}securetoken.googleapis.com/v1/token?key=${cfg.apiKey}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh })
@@ -101,7 +104,7 @@
             guardarSesion(s); return s;
         }
         async function registrarse() {
-            const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${cfg.apiKey}`, {
+            const r = await fetch(`${AUTH}identitytoolkit.googleapis.com/v1/accounts:signUp?key=${cfg.apiKey}`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ returnSecureToken: true })
             });
@@ -419,6 +422,7 @@
         const b = e.submitter || e.target.querySelector('button'); b.disabled = true;
         try {
             const id = await api.crear(nombre);
+            try { localStorage.setItem('arbol-mio', id); } catch (err) { /* nada */ }
             try { history.replaceState(null, '', `?a=${id}${DEMO ? '&demo' : ''}`); } catch (e) { /* vista previa */ }
             await cargarArbol(id);
             toast('¡Tu árbol está listo! Comparte el link 🎄');
@@ -608,7 +612,8 @@
             history.replaceState(null, '', location.pathname + location.search);
             if (await api.usarLlave(llave)) toast('Llave guardada: este celular ya puede abrir tus regalos 🔑');
         }
-        const id = params.get('a');
+        let id = params.get('a');
+        if (!id) { try { id = localStorage.getItem('arbol-mio'); } catch (e) { /* nada */ } }
         if (id && /^[a-z0-9]{4,12}$/.test(id)) cargarArbol(id);
         else {
             mostrar('view-create');
