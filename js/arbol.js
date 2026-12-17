@@ -46,20 +46,27 @@
     }
 
     const demo = {
-        _leer() { try { return JSON.parse(localStorage.getItem('arbol-demo')) || {}; } catch (e) { return {}; } },
-        _guardar(d) { localStorage.setItem('arbol-demo', JSON.stringify(d)); },
+        _mem: {},
+        _leer() { try { return JSON.parse(localStorage.getItem('arbol-demo')) || {}; } catch (e) { return this._mem; } },
+        _guardar(d) { this._mem = d; try { localStorage.setItem('arbol-demo', JSON.stringify(d)); } catch (e) { /* sin almacenamiento */ } },
+        _vista() { return window.ARBOL_VISTA || {}; },
         async crear(nombre) {
             const d = this._leer(); const id = nuevoId(6);
             d[id] = { nombre, envolturas: '', abre: proximo25(Date.now()), regalos: [] };
-            this._guardar(d); localStorage.setItem('arbol-demo-mio', id);
+            this._guardar(d); this._mio = id; try { localStorage.setItem('arbol-demo-mio', id); } catch (e) { /* nada */ }
             return id;
         },
         async arbol(id) {
             const a = this._leer()[id];
             if (!a) return null;
-            return { id, nombre: a.nombre, envolturas: a.envolturas, abre: params.has('abierto') ? Date.now() - 1000 : a.abre };
+            return { id, nombre: a.nombre, envolturas: a.envolturas, abre: (params.has('abierto') || this._vista().abierto) ? Date.now() - 1000 : a.abre };
         },
-        async esDueno(id) { return localStorage.getItem('arbol-demo-mio') === id || params.has('dueno'); },
+        async esDueno(id) {
+            const v = this._vista();
+            if ('dueno' in v) return v.dueno;
+            let mio = this._mio; try { mio = localStorage.getItem('arbol-demo-mio') || mio; } catch (e) { /* nada */ }
+            return mio === id || params.has('dueno');
+        },
         async dejarRegalo(id, r) {
             const d = this._leer(); const a = d[id];
             a.regalos.push(r); a.envolturas += r.envoltura; this._guardar(d);
@@ -321,6 +328,7 @@
         ['view-create', 'view-tree', 'view-missing'].forEach((v) => { $(v).hidden = v !== vista; });
     }
     function linkPublico(id) {
+        if (window.ARBOL_BASE_URL) return `${window.ARBOL_BASE_URL}arbol?a=${id}`;
         const base = location.origin + location.pathname.replace(/arbol(\.html)?$/, '');
         return `${base}arbol?a=${id}${DEMO ? '&demo' : ''}`;
     }
@@ -393,7 +401,7 @@
         const b = e.submitter || e.target.querySelector('button'); b.disabled = true;
         try {
             const id = await api.crear(nombre);
-            history.replaceState(null, '', `?a=${id}${DEMO ? '&demo' : ''}`);
+            try { history.replaceState(null, '', `?a=${id}${DEMO ? '&demo' : ''}`); } catch (e) { /* vista previa */ }
             await cargarArbol(id);
             toast('¡Tu árbol está listo! Comparte el link 🎄');
         } catch (err) {
@@ -448,7 +456,7 @@
     /* ----- Compartir ----- */
     async function copiar(txt, msg) {
         try { await navigator.clipboard.writeText(txt); toast(msg); }
-        catch (e) { prompt('Copia esto:', txt); }
+        catch (e) { toast(txt); }
     }
     $('btn-copy').addEventListener('click', () => copiar(linkPublico(arbolActual.id), 'Link copiado'));
     $('btn-share').addEventListener('click', async () => {
@@ -525,6 +533,7 @@
         const b = $('btn-story'); b.disabled = true;
         try {
             const blob = await imagenHistoria();
+            if (window.ARBOL_MOSTRAR_IMAGEN) { window.ARBOL_MOSTRAR_IMAGEN(blob); return; }
             const file = new File([blob], `arbol-de-${arbolActual.nombre.toLowerCase().replace(/\W+/g, '-')}.png`, { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 await copiar(linkPublico(arbolActual.id), 'Link copiado: pégalo en el sticker de enlace 🔗');
@@ -554,6 +563,8 @@
             s.appendChild(f);
         }
     })();
+
+    window.ArbolApp = { cargar: cargarArbol, demo, mostrar };
 
     /* ----- Inicio ----- */
     (async function inicio() {
