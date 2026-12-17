@@ -11,13 +11,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/arbol.css?v=2">
+    <style>html,body{background:#07141F;color:#F4F1E6;margin:0}</style>
+    <link rel="stylesheet" href="css/arbol.css?v=3">
+    <script>
+        // Si algo falla en un navegador viejo, mostrarlo en pantalla en vez de dejarla en blanco
+        function avisarFallo(m) {
+            var d = document.getElementById('fallo');
+            if (d) { d.hidden = false; d.textContent = 'Algo falló al cargar (' + m + '). Intenta abrir el link en Safari o Chrome.'; }
+        }
+        window.addEventListener('error', function (e) { avisarFallo(e.message || 'error'); });
+        window.addEventListener('unhandledrejection', function (e) { avisarFallo(String(e.reason && e.reason.message || e.reason)); });
+    </script>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎁</text></svg>">
 </head>
 <body>
     <div id="snow" aria-hidden="true"></div>
     <div class="demo-banner" id="demo-banner" hidden>Modo de prueba: los regalos solo se guardan en este navegador.</div>
 
+    <p id="fallo" hidden style="position:relative;z-index:5;margin:0;padding:12px 16px;background:#7E0B1E;color:#fff;font:15px/1.4 sans-serif"></p>
     <main class="page">
         <header class="top">
             <a class="brand" href="./">Nuestra Navidad</a>
@@ -107,7 +118,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <canvas id="story-canvas" width="1080" height="1920" hidden></canvas>
 
-    <script src="js/arbol-config.js?v=2"></script>
-    <script src="js/arbol.js?v=2"></script>
+    <script src="js/arbol-config.js?v=3"></script>
+    <script src="js/arbol.js?v=3"></script>
 </body>
 </html>
