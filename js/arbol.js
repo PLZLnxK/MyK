@@ -9,6 +9,7 @@
     const DIA = 86400000;
     const ZONA_UTC_OFFSET_H = 6;            // 00:00 en Ciudad de México = 06:00 UTC
     const MAX_VISIBLES = 18;
+    const NOMBRE = 'Mariana';             // el árbol es solo para ella
 
     // Papeles de regalo: [papel, listón]
     const PAPELES = {
@@ -417,8 +418,7 @@
     /* ----- Crear ----- */
     $('create-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const nombre = $('create-name').value.trim();
-        if (!nombre) return;
+        const nombre = NOMBRE;
         const b = e.submitter || e.target.querySelector('button'); b.disabled = true;
         try {
             const id = await api.crear(nombre);
@@ -612,8 +612,22 @@
             history.replaceState(null, '', location.pathname + location.search);
             if (await api.usarLlave(llave)) toast('Llave guardada: este celular ya puede abrir tus regalos 🔑');
         }
-        let id = params.get('a');
-        if (!id) { try { id = localStorage.getItem('arbol-mio'); } catch (e) { /* nada */ } }
+        try {
+            // ?reiniciar borra lo guardado en este celular (árbol recordado, sesión y pruebas)
+            if (params.has('reiniciar')) ['arbol-mio', 'arbol-sesion', 'arbol-demo', 'arbol-demo-mio'].forEach((k) => localStorage.removeItem(k));
+            if (!DEMO) { localStorage.removeItem('arbol-demo'); localStorage.removeItem('arbol-demo-mio'); }
+        } catch (e) { /* sin almacenamiento */ }
+        let id = params.get('a'), recordado = false;
+        if (!id) { try { id = localStorage.getItem('arbol-mio'); recordado = !!id; } catch (e) { /* nada */ } }
+        if (recordado) {
+            // si el árbol recordado ya no existe (lo borraron), se vuelve a la pantalla de plantar
+            let a = null;
+            try { a = await api.arbol(id); } catch (e) { a = undefined; }
+            if (a === null) {
+                try { localStorage.removeItem('arbol-mio'); } catch (e) { /* nada */ }
+                id = null;
+            }
+        }
         if (id && /^[a-z0-9]{4,12}$/.test(id)) cargarArbol(id);
         else {
             mostrar('view-create');
