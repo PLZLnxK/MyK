@@ -99,7 +99,7 @@
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh })
             });
-            if (!r.ok) throw new Error('llave');
+            if (!r.ok) { const e = new Error('llave'); e.status = r.status; throw e; }
             const j = await r.json();
             const s = { uid: j.user_id, token: j.id_token, refresh: j.refresh_token, vence: Date.now() + (+j.expires_in - 120) * 1000 };
             guardarSesion(s); return s;
@@ -117,7 +117,8 @@
         async function usuario(crearSiNo) {
             const s = sesion();
             if (s && s.vence > Date.now()) return s;
-            if (s && s.refresh) { try { return await refrescar(s.refresh); } catch (e) { /* llave inválida */ } }
+            // solo se descarta la sesión si Firebase dice que la llave ya no sirve (400), no por falta de internet
+            if (s && s.refresh) { try { return await refrescar(s.refresh); } catch (e) { if (e.status !== 400) throw e; } }
             return crearSiNo ? registrarse() : null;
         }
 
@@ -203,8 +204,10 @@
             },
             async regalos(id) {
                 const u = await usuario(false);
-                const j = await pedir(`${BASE}/arboles/${id}/regalos?pageSize=300&orderBy=creado`, {}, u);
-                return (j.documents || []).map((d) => ({
+                if (!u) { const e = new Error('este celular no tiene la llave'); e.status = 401; throw e; }
+                const j = await pedir(`${BASE}/arboles/${id}/regalos?pageSize=300`, {}, u);
+                const docs = (j.documents || []).slice().sort((x, y) => Date.parse(x.createTime) - Date.parse(y.createTime));
+                return docs.map((d) => ({
                     id: d.name.split('/').pop(),
                     de: d.fields.de.stringValue, mensaje: d.fields.mensaje.stringValue, envoltura: d.fields.envoltura.stringValue
                 }));
@@ -220,6 +223,7 @@
                 }, u);
             },
             async llave() { const s = sesion(); return s && s.refresh; },
+            async miCodigo() { const u = await usuario(true); return u.uid; },
             async usarLlave(llave) { try { await refrescar(llave); return true; } catch (e) { return false; } }
         };
     })();
@@ -363,7 +367,7 @@
 
     function pintar(nuevo) {
         const a = arbolActual;
-        if (listaRegalos) a.envolturas = listaRegalos.map((r) => r.envoltura).join('');
+        if (listaRegalos && listaRegalos.length) a.envolturas = listaRegalos.map((r) => r.envoltura).join('');
         const n = a.envolturas.length;
         const abierto = Date.now() >= a.abre;
         const dias = diasPara(a.abre);
@@ -396,8 +400,18 @@
             $('status-sub').textContent = 'Los regalos ya se abrieron.';
         }
 
+        const lista = $('gift-list');
+        if (soyDueno && abierto && listaRegalos && listaRegalos.length) {
+            lista.innerHTML = listaRegalos.map((r, i) => `<button type="button" data-i="${i}" class="${r.leido ? 'opened' : ''}">
+                <i style="background:${(PAPELES[r.envoltura] || PAPELES.a).papel}"></i><span></span></button>`).join('');
+            lista.querySelectorAll('span').forEach((sp, i) => { sp.textContent = `De ${listaRegalos[i].de}`; });
+            lista.hidden = false;
+        } else lista.hidden = true;
+        $('btn-reintentar').hidden = true;
+
         $('visitor-actions').hidden = soyDueno;
         $('btn-leave').hidden = abierto;
+        $('btn-reclamar').hidden = !(abierto && !soyDueno && !DEMO);
         $('owner-actions').hidden = !soyDueno;
         $('share-link').textContent = linkCorto(a.id);
     }
@@ -407,11 +421,24 @@
         try { a = await api.arbol(id); } catch (e) { toast('No se pudo cargar el árbol, revisa tu internet'); return; }
         if (!a) { mostrar('view-missing'); return; }
         arbolActual = a;
-        soyDueno = await api.esDueno(id, a);
+        try { soyDueno = await api.esDueno(id, a); }
+        catch (e) { soyDueno = false; toast('No se pudo comprobar si es tu árbol, revisa tu internet y recarga'); }
         mostrar('view-tree');
         pintar(false);
-        if (soyDueno && Date.now() >= a.abre && a.envolturas.length) {
-            try { listaRegalos = await api.regalos(id); pintar(false); } catch (e) { toast('No se pudieron traer tus regalos'); }
+        if (soyDueno && Date.now() >= a.abre && a.envolturas.length) await traerRegalos();
+    }
+
+    async function traerRegalos() {
+        try {
+            const lista = await api.regalos(arbolActual.id);
+            if (!lista.length && arbolActual.envolturas.length) throw new Error('la lista llegó vacía');
+            listaRegalos = lista;
+            pintar(false);
+            return true;
+        } catch (e) {
+            $('status-sub').textContent = `No se pudieron traer tus regalos (${e.message || 'error'}).`;
+            $('btn-reintentar').hidden = false;
+            return false;
         }
     }
 
@@ -463,18 +490,34 @@
     });
 
     /* ----- Abrir regalos (dueña, desde el 25) ----- */
-    $('tree-svg').addEventListener('click', (e) => {
-        const g = e.target.closest('.gift');
-        if (!g || !soyDueno || Date.now() < arbolActual.abre || !listaRegalos) return;
-        const r = listaRegalos[+g.dataset.i];
+    function abrirRegalo(i) {
+        const r = listaRegalos && listaRegalos[i];
         if (!r) return;
         r.leido = true;
-        regaloAbierto = +g.dataset.i;
+        regaloAbierto = i;
         $('btn-delete').textContent = 'Borrar este regalo';
         $('open-from').textContent = `De parte de ${r.de}`;
         $('open-msg').textContent = r.mensaje;
         abrirModal('modal-open');
-        g.classList.add('opened');
+        const g = $('tree-svg').querySelector(`.gift[data-i="${i}"]`); if (g) g.classList.add('opened');
+        const b = $('gift-list').querySelector(`[data-i="${i}"]`); if (b) b.classList.add('opened');
+    }
+    $('gift-list').addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (b) abrirRegalo(+b.dataset.i);
+    });
+    $('btn-reintentar').addEventListener('click', async () => {
+        $('btn-reintentar').hidden = true; toast('Trayendo tus regalos…'); await traerRegalos();
+    });
+    $('tree-svg').addEventListener('click', async (e) => {
+        const g = e.target.closest('.gift');
+        if (!g || !arbolActual) return;
+        if (!soyDueno) {
+            if (Date.now() >= arbolActual.abre) toast('Solo la dueña del árbol puede abrir los regalos');
+            return;
+        }
+        if (Date.now() < arbolActual.abre) { toast('Todavía no, se abren el 25 de diciembre 🎄'); return; }
+        if (!listaRegalos) { toast('Trayendo tus regalos…'); if (!(await traerRegalos())) return; }
+        abrirRegalo(+g.dataset.i);
     });
 
     // Borrar un regalo feo (toca dos veces para confirmar)
@@ -490,6 +533,19 @@
         } catch (e) { toast('No se pudo borrar, intenta de nuevo'); }
         finally { b.disabled = false; }
     });
+
+    // Recuperar el árbol si este celular perdió la sesión (Safari borra datos de sitios poco visitados)
+    $('btn-reclamar').addEventListener('click', async () => {
+        const b = $('btn-reclamar'); b.disabled = true;
+        try {
+            const uid = await api.miCodigo();
+            $('codigo').textContent = uid;
+            $('reclamo').hidden = false; b.hidden = true;
+        } catch (e) { toast('No se pudo generar el código, revisa tu internet'); }
+        finally { b.disabled = false; }
+    });
+    $('btn-codigo').addEventListener('click', () => copiar($('codigo').textContent, 'Código copiado'));
+    $('btn-recargar').addEventListener('click', () => location.reload());
 
     /* ----- Compartir ----- */
     async function copiar(txt, msg) {
