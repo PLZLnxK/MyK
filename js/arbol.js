@@ -9,7 +9,8 @@
     const DIA = 86400000;
     const ZONA_UTC_OFFSET_H = 6;            // 00:00 en Ciudad de México = 06:00 UTC
     const MAX_VISIBLES = 18;
-    const NOMBRE = 'Mariana';             // el árbol es solo para ella
+    const NOMBRE = 'Mariana';
+    const ARBOL_FIJO = '79ys2u';          // el árbol de la historia, con sus regalos
 
     // Papeles de regalo: [papel, listón]
     const PAPELES = {
@@ -723,6 +724,8 @@
             history.replaceState(null, '', location.pathname + location.search);
             if (await api.usarLlave(llave)) toast('Llave guardada: este celular ya puede abrir tus regalos 🔑');
         }
+        // El árbol de Mariana ya está plantado: todos ven ese, venga el link que venga
+        if (!DEMO && ARBOL_FIJO) { cargarArbol(ARBOL_FIJO); return; }
         try {
             // ?reiniciar borra lo guardado en este celular (árbol recordado, sesión y pruebas)
             if (params.has('reiniciar')) ['arbol-mio', 'arbol-sesion', 'arbol-demo', 'arbol-demo-mio'].forEach((k) => localStorage.removeItem(k));
