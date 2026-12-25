@@ -121,7 +121,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .link-btn { background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 8px; }
 .reclamo { display: grid; gap: 10px; justify-items: start; color: var(--snow-dim); line-height: 1.5; }
 .reclamo p { margin: 0; }
-.tree { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tree { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 
 .owner-panel { margin-top: 26px; display: grid; gap: 14px; }
 .share-label { margin: 0; color: var(--snow-dim); font-size: 0.95rem; }
