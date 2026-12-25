@@ -259,42 +259,52 @@
         [130, 444, 48, 36], [232, 446, 50, 36]
     ];
 
+    /* ---- Decoración que gira alrededor del árbol (falso 3D) ---- */
+    const CAPAS = [[52, 66, 120], [100, 104, 190], [160, 140, 262], [222, 176, 334]]; // [arriba, medio ancho, abajo]
+    function radio(y) {
+        let r = 0;
+        CAPAS.forEach(([top, half, bottom]) => { if (y >= top && y <= bottom + 4) r = Math.max(r, half * (y - top) / (bottom - top)); });
+        return r * 0.86;
+    }
+    const ESFERAS = [[118, 0.3, '#C8102E'], [132, 2.4, '#E0A93B'], [150, 4.4, '#E58FA8'], [176, 1.1, '#EFE6D2'],
+                     [196, 3.2, '#C8102E'], [206, 5.3, '#E0A93B'], [236, 0.2, '#2F5D8A'], [250, 2.1, '#E58FA8'],
+                     [262, 4.1, '#C8102E'], [290, 1.0, '#E0A93B'], [300, 3.0, '#EFE6D2'], [312, 5.1, '#C8102E'],
+                     [326, 0.5, '#E58FA8'], [334, 2.6, '#2F5D8A'], [330, 4.6, '#E0A93B']];
+    const COLORES_LUZ = ['#FFE7A8', '#F7D774', '#FFC9A8'];
+    let giro = 0;
+    function decoraciones(t) {
+        const cosas = [];
+        // guirnalda: espiral de 3 vueltas
+        const N = 54, cable = [];
+        for (let k = 0; k < N; k++) {
+            const f = k / (N - 1), y = 78 + f * 262, a = f * Math.PI * 6 + t, z = Math.cos(a);
+            const x = 200 + radio(y) * Math.sin(a), yy = y + 6 * z;
+            cable.push(z > -0.1 ? [x, yy] : null);
+            const brillo = (0.55 + 0.45 * Math.sin(Date.now() / 380 + k * 1.7)).toFixed(2);
+            if (z > -0.1) cosas.push({ z, s: `<circle opacity="${brillo}" cx="${x.toFixed(1)}" cy="${(yy + 3).toFixed(1)}" r="${(2.6 + z).toFixed(2)}" fill="${COLORES_LUZ[k % 3]}"/>` });
+        }
+        let d = '';
+        cable.forEach((pt, i) => { if (pt) d += `${cable[i - 1] ? 'L' : 'M'}${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`; });
+        ESFERAS.forEach(([y, fase, c]) => {
+            const a = fase + t, z = Math.cos(a);
+            if (z < -0.2) return;
+            const x = 200 + radio(y) * Math.sin(a), r = 6.5 + 2 * z;
+            cosas.push({ z, s: `<g opacity="${(0.55 + 0.45 * Math.max(z, 0)).toFixed(2)}"><line x1="${x.toFixed(1)}" y1="${(y - r - 5).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y - r + 1).toFixed(1)}" stroke="#8C6A3B"/>
+                <circle cx="${x.toFixed(1)}" cy="${y}" r="${r.toFixed(2)}" fill="${c}"/><circle cx="${(x - r * 0.3).toFixed(1)}" cy="${(y - r * 0.3).toFixed(1)}" r="${(r * 0.3).toFixed(2)}" fill="#fff" opacity=".55"/></g>` });
+        });
+        cosas.sort((p, q) => p.z - q.z);
+        return `<path d="${d}" stroke="#2B2015" stroke-width="1.3" fill="none" opacity=".75"/>` + cosas.map((c) => c.s).join('');
+    }
+
     function svgArbol(envolturas) {
-        const capas = [
-            [200, 52, 66, 120], [200, 100, 104, 190], [200, 160, 140, 262], [200, 222, 176, 334]
-        ];
         let pino = '';
-        capas.slice().reverse().forEach(([cx, top, half, bottom]) => {
+        CAPAS.map(([top, half, bottom]) => [200, top, half, bottom]).reverse().forEach(([cx, top, half, bottom]) => {
             pino += `<path d="M${cx} ${top} Q${cx + half * 0.5} ${(top + bottom) / 2 - 10} ${cx + half} ${bottom - 6}
                      Q${cx + half * 0.55} ${bottom + 14} ${cx} ${bottom + 8} Q${cx - half * 0.55} ${bottom + 14} ${cx - half} ${bottom - 6}
                      Q${cx - half * 0.5} ${(top + bottom) / 2 - 10} ${cx} ${top} Z" fill="url(#pinoGrad)"/>
                      <path d="M${cx - half + 6} ${bottom - 4} Q${cx} ${bottom + 18} ${cx + half - 6} ${bottom - 4}"
                      stroke="rgba(244,241,230,.55)" stroke-width="5" stroke-linecap="round" fill="none"/>`;
         });
-
-        // guirnalda de luces en espiral
-        const guirnaldas = [[150, 30], [212, 52], [282, 80], [350, 112]];
-        let luces = '', cables = '';
-        guirnaldas.forEach(([y, half], gi) => {
-            const x1 = 200 - half, x2 = 200 + half;
-            const d = gi % 2 ? `M${x2} ${y - 22} Q200 ${y + 26} ${x1} ${y - 4}` : `M${x1} ${y - 22} Q200 ${y + 26} ${x2} ${y - 4}`;
-            cables += `<path d="${d}" stroke="#2B2015" stroke-width="1.4" fill="none" opacity=".8"/>`;
-            const n = 6 + gi * 2;
-            for (let k = 1; k < n; k++) {
-                const t = k / n, a = gi % 2 ? [x2, y - 22] : [x1, y - 22], b = gi % 2 ? [x1, y - 4] : [x2, y - 4];
-                const px = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * 200 + t * t * b[0];
-                const py = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * (y + 26) + t * t * b[1];
-                const col = ['#FFE7A8', '#F7D774', '#FFC9A8'][k % 3];
-                luces += `<circle class="light" cx="${px.toFixed(1)}" cy="${(py + 3).toFixed(1)}" r="3.4" fill="${col}"/>`;
-            }
-        });
-
-        // esferas
-        const esferas = [[178, 128, '#C8102E'], [226, 140, '#E0A93B'], [150, 196, '#E0A93B'], [246, 206, '#C8102E'],
-                         [196, 236, '#EFE6D2'], [120, 270, '#2F5D8A'], [278, 276, '#E58FA8'], [170, 300, '#C8102E'],
-                         [236, 314, '#E0A93B'], [96, 334, '#EFE6D2'], [306, 340, '#C8102E'], [204, 166, '#E58FA8']];
-        const bolas = esferas.map(([x, y, c]) => `<g><line x1="${x}" y1="${y - 13}" x2="${x}" y2="${y - 7}" stroke="#8C6A3B"/>
-            <circle cx="${x}" cy="${y}" r="8" fill="${c}"/><circle cx="${x - 2.5}" cy="${y - 2.5}" r="2.4" fill="#fff" opacity=".55"/></g>`).join('');
 
         const lista = envolturas.slice(0, MAX_VISIBLES).split('');
         const regalos = lista.map((k, i) => {
@@ -322,7 +332,7 @@
             <ellipse cx="200" cy="230" rx="200" ry="230" fill="url(#halo)"/>
             <ellipse cx="200" cy="420" rx="196" ry="46" fill="url(#nieveBase)" opacity=".95"/>
             <rect x="188" y="330" width="24" height="56" rx="3" fill="#3A2117"/>
-            ${pino}${cables}${bolas}${luces}
+            ${pino}<g id="deco">${decoraciones(giro)}</g>
             <path class="star" d="M200 18 L208 38 L230 39 L213 52 L219 74 L200 61 L181 74 L187 52 L170 39 L192 38 Z" fill="#F7D774"/>
             ${regalos}`;
     }
@@ -489,6 +499,51 @@
         } finally { b.disabled = false; }
     });
 
+    /* ----- El árbol gira solito y con el dedo ----- */
+    (function giratorio() {
+        const svg = $('tree-svg');
+        const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const AUTO = quieto ? 0 : 0.45;          // radianes por segundo
+        let vel = AUTO, antes = 0, arrastre = null, ultimo = 0;
+        function cuadro(ahora) {
+            const dt = Math.min(0.05, (ahora - antes) / 1000 || 0); antes = ahora;
+            if (!arrastre) {
+                giro += vel * dt;
+                vel += (AUTO - vel) * Math.min(1, dt * 1.5);   // vuelve poco a poco a su velocidad
+            }
+            if (ahora - ultimo > 30) {
+                const g = document.getElementById('deco');
+                if (g && !$('view-tree').hidden) g.innerHTML = decoraciones(giro);
+                ultimo = ahora;
+            }
+            requestAnimationFrame(cuadro);
+        }
+        requestAnimationFrame(cuadro);
+
+        svg.addEventListener('pointerdown', (e) => {
+            arrastre = { x: e.clientX, t: performance.now(), movido: false };
+        });
+        svg.addEventListener('pointermove', (e) => {
+            if (!arrastre) return;
+            const dx = e.clientX - arrastre.x, ahora = performance.now();
+            if (Math.abs(dx) > 4) arrastre.movido = true;
+            const d = dx / (svg.clientWidth * 0.35);
+            giro += d;
+            vel = d / Math.max(0.016, (ahora - arrastre.t) / 1000);
+            arrastre.x = e.clientX; arrastre.t = ahora;
+        });
+        const soltar = () => {
+            if (!arrastre) return;
+            if (arrastre.movido) { svg.dataset.arrastre = '1'; setTimeout(() => { svg.dataset.arrastre = ''; }, 50); }
+            else vel = AUTO;
+            vel = Math.max(-8, Math.min(8, vel));
+            arrastre = null;
+        };
+        svg.addEventListener('pointerup', soltar);
+        svg.addEventListener('pointercancel', soltar);
+        svg.addEventListener('pointerleave', soltar);
+    })();
+
     /* ----- Abrir regalos (dueña, desde el 25) ----- */
     function abrirRegalo(i) {
         const r = listaRegalos && listaRegalos[i];
@@ -510,7 +565,7 @@
     });
     $('tree-svg').addEventListener('click', async (e) => {
         const g = e.target.closest('.gift');
-        if (!g || !arbolActual) return;
+        if (!g || !arbolActual || $('tree-svg').dataset.arrastre === '1') return;
         if (!soyDueno) {
             if (Date.now() >= arbolActual.abre) toast('Solo la dueña del árbol puede abrir los regalos');
             return;
