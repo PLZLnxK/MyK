@@ -3,29 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nuestra Navidad</title>
+    <title>Nuestro Año Nuevo</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@1,400;1,600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@1,400;1,600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥂</text></svg>">
 </head>
 <body>
-    <!-- Nieve que cae sobre toda la página -->
+    <!-- Confeti dorado que cae sobre toda la página -->
     <div id="snow" aria-hidden="true"></div>
+    <!-- Fuegos artificiales -->
+    <canvas id="fireworks" aria-hidden="true"></canvas>
 
-    <!-- Reproductor: esfera flotante -->
+    <!-- Reproductor: copa flotante -->
     <button id="music-player" type="button" aria-label="Reproducir música">
-        <span class="ornament-btn" aria-hidden="true"></span>
+        <span class="ornament-btn" aria-hidden="true">🥂</span>
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
         <span id="music-icon">Música</span>
     </button>
     <audio id="miMusica" loop preload="none">
-        <source src="audio/navidad.mp3" type="audio/mpeg">
+        <source src="audio/anio-nuevo.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- ========== 1. PORTADA: NOCHE NEVADA ========== -->
+    <!-- ========== 1. PORTADA: LA ÚLTIMA NOCHE DEL AÑO ========== -->
     <header class="portal" id="inicio">
         <div class="sky" aria-hidden="true">
             <div class="stars"></div>
@@ -34,117 +36,105 @@
 
         <svg class="landscape" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice">
             <defs>
-                <radialGradient id="windowGlow" cx="50%" cy="50%" r="60%">
-                    <stop offset="0%" stop-color="#FFE7A8"/>
-                    <stop offset="100%" stop-color="#F29E38"/>
-                </radialGradient>
-                <radialGradient id="treeGlow" cx="50%" cy="55%" r="50%">
-                    <stop offset="0%" stop-color="rgba(255,214,140,0.45)"/>
-                    <stop offset="100%" stop-color="rgba(255,214,140,0)"/>
-                </radialGradient>
-                <linearGradient id="snowFar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#5E7A93"/>
-                    <stop offset="100%" stop-color="#2E4A60"/>
+                <linearGradient id="cityFar" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1B1F45"/>
+                    <stop offset="100%" stop-color="#0E1130"/>
                 </linearGradient>
-                <linearGradient id="snowNear" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#DCE7F0"/>
-                    <stop offset="100%" stop-color="#9DB3C6"/>
+                <linearGradient id="cityNear" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0B0D24"/>
+                    <stop offset="100%" stop-color="#05061A"/>
                 </linearGradient>
-                <symbol id="pine" viewBox="0 0 100 170">
-                    <rect x="44" y="140" width="12" height="30" fill="#2A1B12"/>
-                    <path d="M50 0 L82 52 H66 L92 98 H72 L100 146 H0 L28 98 H8 L34 52 H18 Z" fill="#0E2B25"/>
-                    <path d="M50 0 L64 23 Q57 29 50 24 Q43 29 36 23 Z M34 52 H66 L71 60 Q60 66 50 61 Q40 66 29 60 Z M28 98 H72 L78 108 Q64 114 50 109 Q36 114 22 108 Z" fill="#E8F0F6"/>
-                </symbol>
+                <linearGradient id="bottleGlass" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#0E3B2A"/>
+                    <stop offset="45%" stop-color="#1F6B4C"/>
+                    <stop offset="100%" stop-color="#0A2A1E"/>
+                </linearGradient>
+                <pattern id="winsFar" width="22" height="26" patternUnits="userSpaceOnUse">
+                    <rect x="5" y="6" width="7" height="9" fill="#F6D58E" opacity="0.55"/>
+                </pattern>
+                <pattern id="winsNear" width="30" height="34" patternUnits="userSpaceOnUse">
+                    <rect x="8" y="8" width="10" height="12" fill="#FFE3A3" opacity="0.8"/>
+                </pattern>
             </defs>
 
-            <!-- colina lejana y bosque -->
-            <path d="M0 330 Q220 260 470 305 T950 285 T1440 310 V520 H0 Z" fill="url(#snowFar)"/>
-            <g opacity="0.75">
-                <use href="#pine" x="40" y="225" width="60" height="100"/>
-                <use href="#pine" x="95" y="205" width="75" height="125"/>
-                <use href="#pine" x="170" y="240" width="55" height="90"/>
-                <use href="#pine" x="560" y="235" width="55" height="90"/>
-                <use href="#pine" x="610" y="215" width="70" height="115"/>
-                <use href="#pine" x="830" y="230" width="60" height="100"/>
+            <!-- ciudad lejana -->
+            <g class="city-far">
+                <path d="M0 520 V330 H60 V290 H110 V320 H150 V250 H205 V300 H250 V270 H300 V330 H340 V230 H372 V200 H392 V230 H420 V310 H470 V280 H520 V320 H570 V260 H610 V300 H660 V240 H720 V310 H770 V285 H820 V320 H870 V255 H905 V215 H925 V255 H960 V300 H1010 V270 H1060 V330 H1110 V280 H1160 V250 H1210 V300 H1260 V270 H1310 V320 H1360 V290 H1440 V520 Z" fill="url(#cityFar)"/>
+                <path d="M0 520 V330 H60 V290 H110 V320 H150 V250 H205 V300 H250 V270 H300 V330 H340 V230 H372 V200 H392 V230 H420 V310 H470 V280 H520 V320 H570 V260 H610 V300 H660 V240 H720 V310 H770 V285 H820 V320 H870 V255 H905 V215 H925 V255 H960 V300 H1010 V270 H1060 V330 H1110 V280 H1160 V250 H1210 V300 H1260 V270 H1310 V320 H1360 V290 H1440 V520 Z" fill="url(#winsFar)" class="windows"/>
+                <path d="M382 200 V170" stroke="#2A2F63" stroke-width="3"/>
+                <circle cx="382" cy="168" r="4" class="beacon"/>
+                <path d="M915 215 V180" stroke="#2A2F63" stroke-width="3"/>
+                <circle cx="915" cy="178" r="4" class="beacon b2"/>
             </g>
 
-            <!-- cabaña -->
-            <g class="cabin" transform="translate(1170 205)">
-                <g class="smoke">
-                    <circle cx="180" cy="-10" r="12"/><circle cx="188" cy="-10" r="10"/><circle cx="176" cy="-10" r="9"/>
-                </g>
-                <rect x="166" y="0" width="28" height="60" fill="#3A2A26"/>
-                <rect x="160" y="-6" width="40" height="12" rx="6" fill="#EEF4F8"/>
-                <path d="M20 190 V95 H240 V190 Z" fill="#4A2C1F"/>
-                <path d="M20 115 H240 M20 135 H240 M20 155 H240 M20 175 H240" stroke="#3A2117" stroke-width="3"/>
-                <path d="M0 102 L130 18 L260 102 Z" fill="#2B1A14"/>
-                <path d="M-6 104 Q10 88 30 92 L130 22 L230 92 Q250 88 266 104 Q250 112 236 104 Q220 114 200 104 Q180 113 160 104 Q140 114 120 104 Q100 113 80 104 Q60 114 40 104 Q20 113 -6 104 Z" fill="#F1F6FA"/>
-                <rect class="win" x="45" y="120" width="40" height="38" rx="3" fill="url(#windowGlow)"/>
-                <path d="M65 120 V158 M45 139 H85" stroke="#4A2C1F" stroke-width="4"/>
-                <rect class="win w2" x="175" y="120" width="40" height="38" rx="3" fill="url(#windowGlow)"/>
-                <path d="M195 120 V158 M175 139 H215" stroke="#4A2C1F" stroke-width="4"/>
-                <path d="M110 190 V132 Q130 116 150 132 V190 Z" fill="#7A1E24"/>
-                <circle cx="130" cy="146" r="10" fill="none" stroke="#2E6B3A" stroke-width="5"/>
-                <circle cx="130" cy="137" r="3" fill="#C8102E"/>
-                <circle cx="143" cy="165" r="2.5" fill="#E9C46A"/>
-                <!-- luces en el alero -->
-                <g class="eave-lights">
-                    <circle cx="20" cy="110" r="4" class="l1"/><circle cx="50" cy="111" r="4" class="l2"/><circle cx="80" cy="110" r="4" class="l3"/>
-                    <circle cx="110" cy="111" r="4" class="l4"/><circle cx="140" cy="110" r="4" class="l1"/><circle cx="170" cy="111" r="4" class="l2"/>
-                    <circle cx="200" cy="110" r="4" class="l3"/><circle cx="230" cy="111" r="4" class="l4"/>
-                </g>
+            <!-- ciudad cercana -->
+            <g class="city-near">
+                <path d="M0 520 V400 H90 V360 H180 V420 H260 V380 H330 V430 H1180 V370 H1250 V340 H1330 V390 H1440 V520 Z" fill="url(#cityNear)"/>
+                <path d="M0 520 V400 H90 V360 H180 V420 H260 V380 H330 V430 H330 V520 Z M1180 520 V370 H1250 V340 H1330 V390 H1440 V520 Z" fill="url(#winsNear)" class="windows w2"/>
             </g>
 
-            <!-- árbol de Navidad -->
-            <g class="xmas-tree" transform="translate(985 165)">
-                <ellipse cx="80" cy="140" rx="120" ry="140" fill="url(#treeGlow)"/>
-                <rect x="70" y="215" width="20" height="28" fill="#3A2117"/>
-                <path d="M80 18 L118 78 H100 L134 140 H112 L152 220 H8 L48 140 H26 L60 78 H42 Z" fill="#14432F"/>
-                <path d="M46 92 Q80 110 112 88 M36 152 Q84 176 126 146 M24 206 Q80 226 138 200" stroke="#E9C46A" stroke-width="2.5" fill="none" opacity="0.8"/>
-                <g class="tree-lights">
-                    <circle cx="66" cy="62" r="4.5" class="l1"/><circle cx="94" cy="70" r="4.5" class="l3"/>
-                    <circle cx="56" cy="100" r="5" class="l2"/><circle cx="84" cy="106" r="5" class="l4"/><circle cx="108" cy="96" r="5" class="l1"/>
-                    <circle cx="44" cy="150" r="5" class="l3"/><circle cx="72" cy="162" r="5" class="l1"/><circle cx="100" cy="160" r="5" class="l2"/><circle cx="124" cy="148" r="5" class="l4"/>
-                    <circle cx="30" cy="204" r="5" class="l4"/><circle cx="58" cy="214" r="5" class="l2"/><circle cx="90" cy="216" r="5" class="l3"/><circle cx="120" cy="210" r="5" class="l1"/><circle cx="142" cy="200" r="5" class="l2"/>
-                </g>
-                <path class="tree-star" d="M80 -6 L86 10 L103 10 L89 20 L95 37 L80 27 L65 37 L71 20 L57 10 L74 10 Z" fill="#F7D774"/>
+            <!-- azotea con luces colgadas -->
+            <path d="M300 438 H1200 V520 H300 Z" fill="#0A0B20"/>
+            <path d="M300 436 H1200" stroke="#2B2E5E" stroke-width="4"/>
+            <path class="string" d="M330 300 Q520 350 740 310 Q960 350 1170 300" fill="none" stroke="#3A3C70" stroke-width="2"/>
+            <g class="eave-lights">
+                <circle cx="380" cy="318" r="5" class="l1"/><circle cx="440" cy="330" r="5" class="l2"/><circle cx="500" cy="334" r="5" class="l3"/>
+                <circle cx="560" cy="330" r="5" class="l4"/><circle cx="620" cy="322" r="5" class="l1"/><circle cx="680" cy="314" r="5" class="l2"/>
+                <circle cx="800" cy="315" r="5" class="l3"/><circle cx="860" cy="323" r="5" class="l4"/><circle cx="920" cy="330" r="5" class="l1"/>
+                <circle cx="980" cy="334" r="5" class="l2"/><circle cx="1040" cy="330" r="5" class="l3"/><circle cx="1100" cy="318" r="5" class="l4"/>
+            </g>
+            <path d="M330 300 V438 M1170 300 V438" stroke="#2B2E5E" stroke-width="5"/>
+
+            <!-- mesita con el reloj -->
+            <g class="table" transform="translate(690 372)">
+                <rect x="-6" y="40" width="72" height="6" rx="3" fill="#3A2E5A"/>
+                <rect x="27" y="46" width="6" height="22" fill="#2A2148"/>
+                <circle cx="30" cy="20" r="18" fill="#F3E6C6" stroke="#E8C27A" stroke-width="3"/>
+                <path d="M30 20 V7 M30 20 L36 16" stroke="#1B1F45" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="24" y="36" width="12" height="5" fill="#E8C27A"/>
             </g>
 
-            <!-- colina cercana -->
-            <path d="M0 425 Q260 370 520 395 T1000 400 T1440 405 V520 H0 Z" fill="url(#snowNear)"/>
-            <use href="#pine" x="-10" y="300" width="90" height="150"/>
-            <use href="#pine" x="70" y="335" width="65" height="110"/>
-            <use href="#pine" x="1360" y="320" width="80" height="135"/>
-
-            <!-- regalo bajo el árbol (secreto) -->
-            <g class="gift" id="gift" role="button" tabindex="0" aria-label="Un regalo bajo el árbol">
-                <rect x="1020" y="398" width="46" height="34" rx="3" fill="#C8102E"/>
-                <rect x="1039" y="398" width="8" height="34" fill="#F7D774"/>
+            <!-- botella de champaña (secreto) -->
+            <g class="gift" id="gift" role="button" tabindex="0" aria-label="Una botella de champaña">
+                <g class="bottle">
+                    <path d="M1010 438 V378 Q1010 360 1022 350 V322 H1038 V350 Q1050 360 1050 378 V438 Z" fill="url(#bottleGlass)"/>
+                    <rect x="1014" y="384" width="32" height="26" rx="2" fill="#F3E6C6"/>
+                    <text x="1030" y="401" text-anchor="middle" font-size="9" font-family="Outfit, sans-serif" font-weight="600" fill="#7A5A1E">2027</text>
+                    <path d="M1021 322 H1039 V340 H1021 Z" fill="#E8C27A"/>
+                </g>
                 <g class="gift-lid">
-                    <rect x="1016" y="388" width="54" height="12" rx="2" fill="#A50D26"/>
-                    <rect x="1039" y="388" width="8" height="12" fill="#F7D774"/>
-                    <path d="M1043 388 C1030 372 1022 384 1043 388 C1056 372 1064 384 1043 388 Z" fill="#F7D774"/>
+                    <rect x="1023" y="310" width="14" height="14" rx="4" fill="#C9A15A"/>
                 </g>
-                <rect x="1072" y="414" width="26" height="20" rx="2" fill="#2E6B3A"/>
-                <rect x="1082" y="414" width="6" height="20" fill="#EEF4F8"/>
+                <!-- copas -->
+                <g class="glasses">
+                    <path d="M1072 380 H1092 L1088 404 Q1082 410 1076 404 Z" fill="rgba(246,231,193,0.35)" stroke="#F3E6C6" stroke-width="1.5"/>
+                    <path d="M1075 388 H1089 L1087 402 Q1082 406 1077 402 Z" fill="#F6D58E"/>
+                    <path d="M1082 408 V432 M1074 434 H1090" stroke="#F3E6C6" stroke-width="2"/>
+                </g>
             </g>
         </svg>
 
         <div class="portal-content">
-            <p class="eyebrow">Un regalo envuelto con todo mi amor</p>
-            <h1 class="title">Nuestra<br>Navidad</h1>
-            <p class="quote">"No necesito nada bajo el árbol. Mi regalo favorito ya lo tengo, y se ríe conmigo todos los días."</p>
-            <a href="#contador" class="enter-btn" id="enter-btn">🎁 Abre tu regalo</a>
+            <p class="eyebrow" id="portal-eyebrow">La última noche del año es contigo</p>
+            <h1 class="title"><span class="title-script">Feliz</span><br><span class="year">2027</span></h1>
+            <div class="clock" id="nye-clock" aria-live="polite">
+                <p class="clock-label" id="clock-label">Faltan para las doce</p>
+                <p class="clock-digits" id="clock-digits">··:··:··</p>
+            </div>
+            <p class="quote">"Que el reloj marque las doce, que suenen las campanadas y que explote el cielo. Yo ya tengo mi deseo: seguir brindando contigo."</p>
+            <a href="#contador" class="enter-btn" id="enter-btn">🥂 Brindemos</a>
         </div>
     </header>
 
-    <!-- ========== 2. ESFERA CONTADOR ========== -->
+    <!-- ========== 2. RELOJ CONTADOR ========== -->
     <section class="counter-scene" id="contador">
         <div class="bokeh" aria-hidden="true"></div>
         <div class="bauble reveal">
-            <span class="bauble-string" aria-hidden="true"></span>
-            <span class="bauble-cap" aria-hidden="true"></span>
             <div class="bauble-ball">
+                <span class="tick t12" aria-hidden="true"></span><span class="tick t3" aria-hidden="true"></span>
+                <span class="tick t6" aria-hidden="true"></span><span class="tick t9" aria-hidden="true"></span>
+                <span class="hand hour" aria-hidden="true"></span>
+                <span class="hand minute" aria-hidden="true"></span>
                 <p class="bauble-label">Llevamos</p>
                 <p class="bauble-days"><span id="counter-value">···</span></p>
                 <p class="bauble-label">días juntos</p>
@@ -157,56 +147,60 @@
     <!-- ========== 2.5 CALENDARIO DE ADVIENTO ========== -->
     <section class="advent" id="adviento">
         <div class="advent-heading reveal">
-            <p class="eyebrow">Una puertita para cada día de diciembre</p>
+            <p class="eyebrow">Diciembre se acaba, las puertitas se quedan</p>
             <h2 class="section-title">Calendario de adviento</h2>
             <p class="advent-hint" id="advent-hint"></p>
         </div>
         <!-- Las 31 puertitas se generan desde la lista ADVIENTO en js/script.js -->
         <ol class="advent-grid" id="advent-grid"></ol>
         <p class="advent-progress reveal" id="advent-progress"></p>
-        <a class="advent-link" href="arbol">🎄 Tu árbol de regalos para compartir</a>
+        <a class="advent-link" href="arbol">🎁 Tu árbol de regalos para compartir</a>
     </section>
 
-    <!-- ========== 3. RECUERDOS COLGADOS ========== -->
+    <!-- ========== 3. RECUERDOS ========== -->
     <section class="wall" id="recuerdos">
         <div class="wall-heading reveal">
-            <p class="eyebrow">Recuerdos colgados entre luces</p>
+            <p class="eyebrow">Lo que nos llevamos al año nuevo</p>
             <h2 class="section-title"><span id="photo-count">Nuestros</span> momentos favoritos</h2>
         </div>
         <!-- Las fotos se generan desde la lista FOTOS en js/script.js -->
         <div class="polaroids" id="polaroids"></div>
     </section>
 
-    <!-- ========== 4. FINAL JUNTO A LA CHIMENEA ========== -->
+    <!-- ========== 4. FINAL: LAS DOCE UVAS Y EL BRINDIS ========== -->
     <footer class="finale" id="final">
-        <button class="mistletoe" id="mistletoe" type="button" aria-label="Un muérdago">
-            <span class="mistletoe-ribbon" aria-hidden="true"></span>
-            <svg viewBox="0 0 120 90" aria-hidden="true">
-                <path d="M60 4 C58 30 40 44 18 50 C36 30 50 20 60 4 Z" fill="#3E7D45"/>
-                <path d="M60 4 C62 30 80 44 102 50 C84 30 70 20 60 4 Z" fill="#3E7D45"/>
-                <path d="M60 10 C50 40 30 62 10 70 C26 46 44 30 60 10 Z" fill="#2E6B3A"/>
-                <path d="M60 10 C70 40 90 62 110 70 C94 46 76 30 60 10 Z" fill="#2E6B3A"/>
-                <circle cx="52" cy="40" r="7" fill="#F4F1E6"/><circle cx="66" cy="42" r="7" fill="#F4F1E6"/><circle cx="59" cy="52" r="7" fill="#F4F1E6"/>
-                <path d="M44 14 Q60 26 76 14 Q72 4 60 10 Q48 4 44 14 Z" fill="#C8102E"/>
-            </svg>
-        </button>
+        <div class="grapes-block reveal">
+            <p class="eyebrow">Las doce uvas</p>
+            <p class="grapes-hint" id="grapes-hint">Una uva por cada campanada. Toca cada una para ver lo que te deseo.</p>
+            <!-- Las uvas se generan desde la lista UVAS en js/script.js -->
+            <div class="grapes" id="grapes"></div>
+            <p class="grape-wish" id="grape-wish" aria-live="polite"></p>
+        </div>
 
-        <div class="mantel">
-            <div class="garland" aria-hidden="true"></div>
-            <div class="stockings">
-                <span class="stocking s1" aria-hidden="true"><b>❤</b></span>
-                <span class="stocking s2">
-                    <button class="letter" id="letter" type="button" aria-label="Una carta escondida en la bota">✉️</button>
-                    <b aria-hidden="true">✦</b>
-                </span>
-                <span class="stocking s3" aria-hidden="true"><b>❤</b></span>
-            </div>
+        <div class="toast-block">
+            <button class="mistletoe" id="mistletoe" type="button" aria-label="Brindar">
+                <svg viewBox="0 0 140 120" aria-hidden="true">
+                    <g class="glass-l">
+                        <path d="M30 20 H62 L56 58 Q46 68 36 58 Z" fill="rgba(246,231,193,0.25)" stroke="#F3E6C6" stroke-width="2"/>
+                        <path d="M33 32 H59 L55 56 Q46 63 37 56 Z" fill="#F6D58E"/>
+                        <path d="M46 64 V104 M34 106 H58" stroke="#F3E6C6" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+                    <g class="glass-r">
+                        <path d="M78 20 H110 L104 58 Q94 68 84 58 Z" fill="rgba(246,231,193,0.25)" stroke="#F3E6C6" stroke-width="2"/>
+                        <path d="M81 32 H107 L103 56 Q94 63 85 56 Z" fill="#F6D58E"/>
+                        <path d="M94 64 V104 M82 106 H106" stroke="#F3E6C6" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+                    <g class="bubbles"><circle cx="44" cy="46" r="1.6"/><circle cx="50" cy="40" r="1.2"/><circle cx="92" cy="48" r="1.6"/><circle cx="98" cy="40" r="1.2"/></g>
+                </svg>
+                <span class="toast-label">Chin, chin</span>
+            </button>
+            <button class="letter" id="letter" type="button" aria-label="Una carta sellada para el 2027">✉️</button>
         </div>
 
         <div class="finale-content reveal">
-            <h2 class="title small">Feliz Navidad,<br>mi amor</h2>
-            <p class="quote">"El amor, el amor... nuestro amor... mi niña me haces inmensamente feliz. Estar a tu lado es tenerlo todo, incluso en la noche más fría."</p>
-            <p class="signature">Con todo mi amor,<br>Tu hermoso hombre de chocolate blanco 🎄❤️</p>
+            <h2 class="title small"><span class="title-script">Feliz Año Nuevo,</span><br>mi amor</h2>
+            <p class="quote">"El amor, el amor... nuestro amor... mi niña me haces inmensamente feliz. No sé qué traiga el 2027, pero sé con quién lo quiero vivir."</p>
+            <p class="signature">Con todo mi amor,<br>Tu hermoso hombre de chocolate blanco 🥂❤️</p>
         </div>
         <div class="fire-glow" aria-hidden="true"></div>
     </footer>
@@ -222,7 +216,7 @@
     <!-- Aviso de puertita cerrada -->
     <div class="advent-toast" id="advent-toast" role="status" aria-live="polite"></div>
 
-    <!-- Lluvia de corazones del muérdago -->
+    <!-- Lluvia de corazones -->
     <div id="hearts" aria-hidden="true"></div>
 
     <script src="js/script.js"></script>
