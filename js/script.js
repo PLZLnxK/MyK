@@ -21,51 +21,188 @@ const FOTOS = [
     { src: 'img/foto 16.jpg', texto: 'Mi lugar favorito: a tu lado' },
 ];
 
+// =========================================================
+// UVAS: los doce deseos de las doce campanadas.
+// Edita cualquier línea para cambiar lo que dice cada uva.
+// =========================================================
+const UVAS = [
+    'Enero: que empecemos el año abrazados, como terminamos este.',
+    'Febrero: un 14 de febrero que se nos olvide de lo bonito.',
+    'Marzo: muchas tardes de no hacer nada, juntos.',
+    'Abril: reírnos hasta que nos duela la panza.',
+    'Mayo: una escapada, aunque sea de un día.',
+    'Junio: que nunca nos falten los tacos de Beto.',
+    'Julio: festejar nuestros tres años como se merecen.',
+    'Agosto: aprender algo nuevo los dos.',
+    'Septiembre: un grito de independencia con mucho amor.',
+    'Octubre: otro Halloween disfrazados de lo que tú quieras.',
+    'Noviembre: cuidarnos mucho, sobre todo en los días difíciles.',
+    'Diciembre: llegar al próximo 31 más enamorados que hoy.',
+];
+
+// Las 12:00 del 1 de enero de 2027 en Ciudad de México (UTC-6)
+const MEDIANOCHE = new Date('2027-01-01T06:00:00Z');
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isNarrow = window.innerWidth < 700;
 
-// --- 1. NIEVE ---
-(function nevar() {
+// --- 1. CONFETI DORADO ---
+(function confeti() {
     const snow = document.getElementById('snow');
     if (!snow || reduceMotion) return;
-    const count = isNarrow ? 40 : 80;
+    const colores = ['#E8C27A', '#F6E7C1', '#F2A7BD', '#C9CEDF', '#FFD36E'];
+    const count = isNarrow ? 34 : 70;
     for (let i = 0; i < count; i++) {
         const f = document.createElement('span');
-        f.className = 'flake';
-        const size = 2 + Math.random() * 5;
-        f.style.width = f.style.height = `${size}px`;
+        f.className = 'flake' + (i % 3 === 0 ? ' dot' : '');
+        const size = 4 + Math.random() * 5;
+        f.style.width = `${size}px`;
+        f.style.height = i % 3 === 0 ? `${size}px` : `${size * 0.45}px`;
+        f.style.background = colores[i % colores.length];
         f.style.left = `${Math.random() * 100}vw`;
-        f.style.opacity = `${0.35 + Math.random() * 0.6}`;
-        f.style.animationDuration = `${9 + Math.random() * 12}s, ${3 + Math.random() * 4}s`;
+        f.style.opacity = `${0.4 + Math.random() * 0.5}`;
+        f.style.animationDuration = `${10 + Math.random() * 12}s, ${2 + Math.random() * 3}s`;
         f.style.animationDelay = `${-Math.random() * 20}s, ${-Math.random() * 5}s`;
         snow.appendChild(f);
     }
 })();
 
-// --- 2. ESFERA: DÍAS JUNTOS Y CUENTA REGRESIVA ---
-(function contador() {
+// --- 2. FUEGOS ARTIFICIALES ---
+// Cada tanto explota uno en el cielo de la portada; a las 12:00 es una lluvia de ellos.
+const fuegos = (function () {
+    const canvas = document.getElementById('fireworks');
+    if (!canvas || reduceMotion) return { lanzar() {}, fiesta() {} };
+    const ctx = canvas.getContext('2d');
+    const colores = ['#FFD36E', '#F6E7C1', '#F2A7BD', '#9FD8FF', '#FF8A8A', '#C7B6FF'];
+    let w, h, dpr, chispas = [], cohetes = [], corriendo = false;
+
+    function medir() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = canvas.width = window.innerWidth * dpr;
+        h = canvas.height = window.innerHeight * dpr;
+    }
+    medir();
+    window.addEventListener('resize', medir);
+
+    function lanzar(x, y) {
+        x = x ?? w * (0.15 + Math.random() * 0.7);
+        y = y ?? h * (0.12 + Math.random() * 0.3);
+        cohetes.push({ x, y: h, tx: x, ty: y, vy: -(h - y) / 45, color: colores[Math.floor(Math.random() * colores.length)] });
+        arrancar();
+    }
+    function explotar(c) {
+        const n = 60 + Math.floor(Math.random() * 40);
+        const fuerza = (2 + Math.random() * 2.5) * dpr;
+        for (let i = 0; i < n; i++) {
+            const ang = (Math.PI * 2 * i) / n;
+            const v = fuerza * (0.6 + Math.random() * 0.5);
+            chispas.push({ x: c.x, y: c.ty, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, vida: 1, color: c.color });
+        }
+    }
+    function cuadro() {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'lighter';
+        cohetes = cohetes.filter(c => {
+            c.y += c.vy;
+            ctx.fillStyle = c.color;
+            ctx.fillRect(c.x - dpr, c.y, 2 * dpr, 6 * dpr);
+            if (c.y <= c.ty) { explotar(c); return false; }
+            return true;
+        });
+        chispas = chispas.filter(p => {
+            p.x += p.vx; p.y += p.vy;
+            p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.04 * dpr;
+            p.vida -= 0.012;
+            ctx.globalAlpha = Math.max(p.vida, 0);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.6 * dpr, 0, Math.PI * 2);
+            ctx.fill();
+            return p.vida > 0;
+        });
+        ctx.globalAlpha = 1;
+        if (chispas.length || cohetes.length) requestAnimationFrame(cuadro);
+        else { corriendo = false; ctx.clearRect(0, 0, w, h); }
+    }
+    function arrancar() {
+        if (corriendo) return;
+        corriendo = true;
+        requestAnimationFrame(cuadro);
+    }
+    function fiesta(cuantos = 14) {
+        for (let i = 0; i < cuantos; i++) setTimeout(() => lanzar(), i * 280);
+    }
+    // Uno de vez en cuando, mientras la portada está a la vista
+    const portada = document.getElementById('inicio');
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(portada);
+    setInterval(() => { if (visible && !document.hidden) lanzar(); }, 2600);
+    setTimeout(() => lanzar(), 900);
+    return { lanzar, fiesta };
+})();
+
+// --- 3. RELOJ DE LA PORTADA: CUENTA REGRESIVA A LAS 12 ---
+(function relojDeMedianoche() {
+    const digitos = document.getElementById('clock-digits');
+    const etiqueta = document.getElementById('clock-label');
+    const eyebrow = document.getElementById('portal-eyebrow');
+    if (!digitos) return;
+    const dos = (n) => String(n).padStart(2, '0');
+    let festejado = false;
+
+    function yaEs2027(primeraVez) {
+        document.body.classList.add('happy-new-year');
+        etiqueta.textContent = '¡Ya es 2027!';
+        digitos.textContent = '00:00:00';
+        eyebrow.textContent = 'El primer año nuevo del resto de nuestras vidas';
+        if (!primeraVez) return;
+        fuegos.fiesta(18);
+        lluviaDeCorazones(['✨', '🥂', '❤', '🌟', '❤']);
+    }
+
+    function tic() {
+        const falta = MEDIANOCHE - Date.now();
+        if (falta <= 0) {
+            if (!festejado) { festejado = true; yaEs2027(true); contador(); }
+            return;
+        }
+        const s = Math.floor(falta / 1000);
+        const horas = Math.floor(s / 3600);
+        if (horas >= 48) {
+            digitos.textContent = `${Math.ceil(falta / 86400000)} días`;
+        } else {
+            digitos.textContent = `${dos(horas)}:${dos(Math.floor(s / 60) % 60)}:${dos(s % 60)}`;
+        }
+        if (s < 12 && !reduceMotion) fuegos.lanzar();
+        setTimeout(tic, 1000 - (Date.now() % 1000));
+    }
+
+    if (Date.now() >= MEDIANOCHE) { festejado = true; yaEs2027(false); }
+    else tic();
+})();
+
+// --- 4. RELOJ: DÍAS JUNTOS ---
+function contador() {
     const hoy = new Date();
     const dia = 1000 * 60 * 60 * 24;
     const inicio = new Date('2024-07-21T00:00:00');
     document.getElementById('counter-value').innerText = Math.floor((hoy - inicio) / dia);
 
     const el = document.getElementById('countdown');
-    const medianoche = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-    let navidad = new Date(hoy.getFullYear(), 11, 25);
-    if (hoy.getMonth() === 11 && hoy.getDate() === 25) {
-        el.innerHTML = '🎄 ¡Hoy es Navidad! 🎄';
+    if (hoy < MEDIANOCHE) {
+        el.innerHTML = 'Esta noche brindamos por nuestro <strong>tercer</strong> Año Nuevo juntos';
         return;
     }
-    if (hoy.getMonth() === 11 && hoy.getDate() === 24) {
-        el.innerHTML = '✨ Hoy es Nochebuena: esta noche es nuestra ✨';
-        return;
-    }
-    if (medianoche > navidad) navidad = new Date(hoy.getFullYear() + 1, 11, 25);
-    const faltan = Math.round((navidad - medianoche) / dia);
-    el.innerHTML = `Faltan <strong>${faltan}</strong> ${faltan === 1 ? 'día' : 'días'} para nuestra Navidad`;
-})();
+    const diasDel2027 = Math.floor((hoy - MEDIANOCHE) / dia) + 1;
+    el.innerHTML = diasDel2027 === 1
+        ? '🎆 ¡Feliz 2027! Hoy es nuestro primer día del año juntos 🎆'
+        : `Llevamos <strong>${diasDel2027}</strong> días del 2027 juntos`;
+}
+contador();
 
-// --- 3. FOTOS COLGADAS ---
+// --- 5. FOTOS ---
 (function colgarFotos() {
     const cont = document.getElementById('polaroids');
     if (!cont) return;
@@ -82,11 +219,11 @@ const isNarrow = window.innerWidth < 700;
             <figcaption><span class="num">Nº ${num}</span>${foto.texto}</figcaption>`;
         cont.appendChild(fig);
     });
-    const contador = document.getElementById('photo-count');
-    if (contador) contador.innerText = FOTOS.length;
+    const contadorFotos = document.getElementById('photo-count');
+    if (contadorFotos) contadorFotos.innerText = FOTOS.length;
 })();
 
-// --- 4. APARICIÓN AL HACER SCROLL ---
+// --- 6. APARICIÓN AL HACER SCROLL ---
 const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -97,11 +234,11 @@ const revealObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.12 });
 document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
-// En pantallas angostas, encuadra el paisaje sobre la cabaña y el árbol
+// En pantallas angostas, encuadra la azotea con la botella
 const landscape = document.querySelector('.landscape');
-if (landscape && isNarrow) landscape.setAttribute('preserveAspectRatio', 'xMaxYMax slice');
+if (landscape && isNarrow) landscape.setAttribute('viewBox', '560 0 640 520');
 
-// --- 5. MÚSICA ---
+// --- 7. MÚSICA ---
 const musica = document.getElementById('miMusica');
 const player = document.getElementById('music-player');
 
@@ -122,13 +259,14 @@ function toggleMusica() {
 }
 player.addEventListener('click', toggleMusica);
 
-// "Abre tu regalo" también enciende la música
+// "Brindemos" también enciende la música y lanza un cohete
 document.getElementById('enter-btn').addEventListener('click', () => {
     if (musica.paused) toggleMusica();
+    fuegos.lanzar();
 });
 
 // =========================================================
-// EASTER EGGS DE NAVIDAD
+// SECRETOS DE AÑO NUEVO
 // =========================================================
 const secretOverlay = document.getElementById('secret-overlay');
 const secretContent = document.getElementById('secret-content');
@@ -153,33 +291,7 @@ function alActivar(el, fn) {
     });
 }
 
-// --- 6. EL REGALO BAJO EL ÁRBOL ---
-// 5 toques: se sacude, y al quinto se abre. Dentro estamos nosotros.
-(function regalo() {
-    const gift = document.getElementById('gift');
-    if (!gift) return;
-    let toques = 0;
-    alActivar(gift, () => {
-        toques++;
-        if (toques < 5) {
-            gift.classList.remove('shake');
-            void gift.getBoundingClientRect();
-            gift.classList.add('shake');
-            return;
-        }
-        gift.classList.add('open');
-        setTimeout(() => {
-            abrirSecreto(`
-                <figure class="polaroid gift-photo">
-                    <img src="img/foto-regalo.jpg" alt="Nosotros, el mejor regalo">
-                    <figcaption><span class="num">Nº 00 · regalo</span>Lo abriste antes de tiempo... pero el mejor regalo siempre fuimos nosotros</figcaption>
-                </figure>`);
-        }, 700);
-        setTimeout(() => { gift.classList.remove('open', 'shake'); toques = 0; }, 4000);
-    });
-})();
-
-// Lluvia de corazones (la usan el muérdago y algunos días del calendario)
+// Lluvia de corazones (la usan el brindis y algunos días del calendario)
 function lluviaDeCorazones(simbolos = ['❤', '♥', '❤', '✦']) {
     const hearts = document.getElementById('hearts');
     if (!hearts || reduceMotion) return;
@@ -197,47 +309,108 @@ function lluviaDeCorazones(simbolos = ['❤', '♥', '❤', '✦']) {
     }
 }
 
-// --- 7. EL MUÉRDAGO ---
-// Tocarlo deja caer corazones y un vale por un beso.
-(function muerdago() {
-    const mistletoe = document.getElementById('mistletoe');
-    if (!mistletoe) return;
-    mistletoe.addEventListener('click', () => {
-        mistletoe.classList.add('kissed');
-        lluviaDeCorazones();
+// --- 8. LA BOTELLA DE CHAMPAÑA ---
+// 5 toques: se agita, y al quinto salta el corcho. Dentro estamos nosotros.
+(function botella() {
+    const gift = document.getElementById('gift');
+    if (!gift) return;
+    let toques = 0;
+    alActivar(gift, () => {
+        toques++;
+        if (toques < 5) {
+            gift.classList.remove('shake');
+            void gift.getBoundingClientRect();
+            gift.classList.add('shake');
+            return;
+        }
+        gift.classList.add('open');
+        const r = gift.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fuegos.lanzar((r.left + r.width / 3) * dpr, Math.max(r.top - 160, 40) * dpr);
+        setTimeout(() => {
+            abrirSecreto(`
+                <figure class="polaroid gift-photo">
+                    <img src="img/foto-regalo.jpg" alt="Nosotros, brindando por otro año">
+                    <figcaption><span class="num">Nº 00 · brindis</span>Destapaste la champaña antes de las doce... pero contigo siempre hay algo que celebrar</figcaption>
+                </figure>`);
+        }, 800);
+        setTimeout(() => { gift.classList.remove('open', 'shake'); toques = 0; }, 4000);
+    });
+})();
+
+// --- 9. EL BRINDIS ---
+// Chocar las copas deja caer corazones y un vale por el beso de las doce.
+(function brindis() {
+    const copas = document.getElementById('mistletoe');
+    if (!copas) return;
+    copas.addEventListener('click', () => {
+        copas.classList.remove('kissed');
+        void copas.offsetWidth;
+        copas.classList.add('kissed');
+        lluviaDeCorazones(['❤', '✨', '❤', '🥂']);
         setTimeout(() => {
             abrirSecreto(`
                 <div class="coupon">
-                    <p class="eyebrow">Estás bajo el muérdago</p>
-                    <h3>Vale por un beso</h3>
-                    <p class="quote">"Las reglas son las reglas: quien se para bajo el muérdago, se lleva un beso."</p>
+                    <p class="eyebrow">Chin, chin</p>
+                    <h3>Vale por el beso de las doce</h3>
+                    <p class="quote">"Cuando suene la última campanada no quiero ver los fuegos artificiales. Quiero verte a ti."</p>
                     <dl>
                         <div><dt>Para</dt><dd>Mariana</dd></div>
-                        <div><dt>Válido</dt><dd>siempre</dd></div>
-                        <div><dt>Canjes</dt><dd>ilimitados</dd></div>
+                        <div><dt>Válido</dt><dd>00:00 en punto</dd></div>
+                        <div><dt>Y luego</dt><dd>todo el año</dd></div>
                     </dl>
                 </div>`);
         }, 900);
     });
 })();
 
-// --- 8. LA CARTA A SANTA ---
-// Escondida en la bota del centro.
-(function cartaASanta() {
+// --- 10. LA CARTA PARA EL 2027 ---
+(function cartaAlAnio() {
     const letter = document.getElementById('letter');
     if (!letter) return;
     letter.addEventListener('click', () => {
         abrirSecreto(`
             <div class="santa-letter">
-                <p class="letter-head">Polo Norte · Diciembre</p>
-                <h3>Querido Santa:</h3>
-                <p>Este año me porté bien (casi siempre). No te voy a pedir nada,
-                porque lo que más quería me lo diste antes de tiempo, y se llama Mariana.</p>
-                <p>Solo te pido que la cuides, que nunca le falten risas, tacos de Beto
-                ni abrazos míos. Y si te sobra espacio en el trineo, tráenos muchos
-                días más como los nuestros.</p>
-                <p class="letter-sign">Atentamente,<br>el niño más afortunado del mundo</p>
+                <p class="letter-head">Ábrase el 31 de diciembre · 2026</p>
+                <h3>Querido 2027:</h3>
+                <p>Te tocó una tarea fácil: el 2026 ya te dejó la vara muy alta, porque fue el año en que
+                la quise más que nunca. No te pido que lo superes, solo que no me la quites de al lado.</p>
+                <p>Tráenos viajes, risas, tacos de Beto, tardes de flojera y muchos abrazos. Y si
+                vienen días difíciles, que nos encuentren juntos.</p>
+                <p class="letter-sign">Atentamente,<br>el hombre más afortunado del mundo</p>
             </div>`);
+    });
+})();
+
+// --- 11. LAS DOCE UVAS ---
+(function doceUvas() {
+    const cont = document.getElementById('grapes');
+    const deseo = document.getElementById('grape-wish');
+    const hint = document.getElementById('grapes-hint');
+    if (!cont) return;
+    const comidas = new Set();
+    UVAS.forEach((texto, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'grape';
+        b.style.setProperty('--i', i);
+        b.setAttribute('aria-label', `Uva ${i + 1}`);
+        b.innerHTML = `<span>${i + 1}</span>`;
+        b.addEventListener('click', () => {
+            b.classList.add('eaten');
+            comidas.add(i);
+            deseo.textContent = texto;
+            deseo.classList.remove('pop');
+            void deseo.offsetWidth;
+            deseo.classList.add('pop');
+            if (comidas.size === UVAS.length) {
+                hint.textContent = '¡Doce de doce! Ahora sí, que se nos cumplan todos.';
+                lluviaDeCorazones(['🍇', '❤', '✨', '❤']);
+            } else {
+                hint.textContent = `Llevas ${comidas.size} de 12 uvas.`;
+            }
+        });
+        cont.appendChild(b);
     });
 })();
 
