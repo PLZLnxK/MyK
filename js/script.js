@@ -31,7 +31,7 @@ const UVAS = [
     'Marzo: muchas tardes de no hacer nada, juntos.',
     'Abril: reírnos hasta que nos duela la panza.',
     'Mayo: una escapada, aunque sea de un día.',
-    'Junio: que nunca nos falten los tacos de Beto.',
+    'Junio: que nunca nos falten los tacos de tripita.',
     'Julio: festejar nuestros tres años como se merecen.',
     'Agosto: aprender algo nuevo los dos.',
     'Septiembre: un grito de independencia con mucho amor.',
@@ -375,7 +375,7 @@ function lluviaDeCorazones(simbolos = ['❤', '♥', '❤', '✦']) {
                 <h3>Querido 2027:</h3>
                 <p>Te tocó una tarea fácil: el 2026 ya te dejó la vara muy alta, porque fue el año en que
                 la quise más que nunca. No te pido que lo superes, solo que no me la quites de al lado.</p>
-                <p>Tráenos viajes, risas, tacos de Beto, tardes de flojera y muchos abrazos. Y si
+                <p>Tráenos viajes, risas, tacos de tripita, tardes de flojera y muchos abrazos. Y si
                 vienen días difíciles, que nos encuentren juntos.</p>
                 <p class="letter-sign">Atentamente,<br>el hombre más afortunado del mundo</p>
             </div>`);
