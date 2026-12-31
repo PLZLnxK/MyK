@@ -246,7 +246,7 @@ function lluviaDeCorazones(simbolos = ['❤', '♥', '❤', '✦']) {
 // Cada puertita se abre en su día (hora de Ciudad de México)
 // y se queda abierta después. Para cambiar una sorpresa, edita
 // su línea en ADVIENTO. Tipos: mensaje, vale, reto y los
-// especiales frasco, pregunta, sobres, pinata, rasca y contrato.
+// especiales frasco, pregunta, sobres, pinata, rasca, contrato y deseos.
 // =========================================================
 const ADVIENTO_ANIO = 2026;
 const ADVIENTO_ZONA = 'America/Mexico_City';
@@ -315,9 +315,14 @@ const ADVIENTO = [
     /* 30 */ { tipo: 'mensaje', titulo: 'Gracias por este año', texto: [
         'Gracias por cada día de este año: por los buenos, que fueron muchísimos, y por los difíciles, que fueron más ligeros porque estabas tú.',
         'Si el próximo año se parece aunque sea un poquito a lo que viví contigo en este, va a ser un gran año.'] },
-    /* 31 */ { tipo: 'mensaje', titulo: 'La última puertita', texto: [
-        'Llegamos al final del calendario, pero no al final de nada. ¿Te acuerdas del papelito del día 19? Hoy es el día de sacarlo y leerlo juntos.',
-        'Prometo que vamos a cumplir esos tres planes y muchos más. Feliz año nuevo, mi amor. Nos vemos a las doce, con un beso.'], firma: 'Te amo, Mariana', corazones: true },
+    /* 31 */ { tipo: 'deseos', titulo: 'Mis tres deseos para el año nuevo', texto: 'Esta noche voy a pedir tres deseos, y los tres son contigo. Toca cada estrella para descubrirlos.', espera: 'Esta noche voy a pedir tres deseos, y los tres son contigo. Las estrellas se encienden a las 12:00 de la noche. Vuelve a esta puertita cuando empiece el año.',
+        // Las 00:00 del 1 de enero en Ciudad de México (UTC-6)
+        desbloqueo: '2027-01-01T06:00:00Z', deseos: [
+        { titulo: 'Un año más, juntos', texto: 'Deseo empezar este nuevo año de tu mano, queriéndonos y amándonos cada día.' },
+        { titulo: 'Un pueblito mágico', texto: 'Deseo que hagamos un viaje juntos a un pueblito mágico, a perdernos por sus calles y volver con mil recuerdos.' },
+        { titulo: 'Que nuestro amor crezca', texto: 'Deseo que nuestro joven amor, como un brote de planta, se nutra, crezca y madure, y que siga floreciendo por el resto de nuestras vidas.' }], final: [
+        '¿Te acuerdas del papelito del día 19? Hoy es el día de sacarlo y leerlo juntos, para sumar tus tres planes a mis tres deseos.',
+        'Feliz año nuevo, mi amor. Que este beso de las doce sea el primero de muchos años juntos.'], firma: 'Te amo, Mariana' },
 ];
 
 // Razones del frasco (día 3)
@@ -348,7 +353,7 @@ const RAZONES = [
     const grid = document.getElementById('advent-grid');
     if (!grid) return;
 
-    const ICONOS = { mensaje: '💌', vale: '🎟️', reto: '⭐', frasco: '🫙', pregunta: '💭', sobres: '✉️', pinata: '🪅', rasca: '🍀', contrato: '📜' };
+    const ICONOS = { mensaje: '💌', vale: '🎟️', reto: '⭐', frasco: '🫙', pregunta: '💭', sobres: '✉️', pinata: '🪅', rasca: '🍀', contrato: '📜', deseos: '🌠' };
     const GUARDADO = 'adviento-abiertas-' + ADVIENTO_ANIO;
     const hint = document.getElementById('advent-hint');
     const progreso = document.getElementById('advent-progress');
@@ -470,6 +475,27 @@ const RAZONES = [
                 <button class="sign-btn" id="sign-btn" type="button">Firmar ✍️</button>
                 <span class="stamp" id="stamp" hidden>Aprobado ❤</span>
             </div>`;
+        if (s.tipo === 'deseos') return `
+            <div class="special wishes">
+                <p class="eyebrow">Día ${n} · la última puertita</p>
+                <h3>${s.titulo}</h3>
+                <p id="wish-intro">${Date.now() < Date.parse(s.desbloqueo) ? s.espera : s.texto}</p>
+                <p class="wish-countdown" id="wish-countdown" hidden></p>
+                <div class="wish-stars">${s.deseos.map((d, i) => `
+                    <button class="wish-star" type="button" data-i="${i}" aria-label="Descubrir el deseo ${i + 1}">★</button>`).join('')}
+                </div>
+                <ol class="wish-list">${s.deseos.map((d, i) => `
+                    <li class="wish-item" id="wish-${i}" hidden>
+                        <span class="eyebrow">Deseo ${i + 1}</span>
+                        <b>${d.titulo}</b>
+                        <span>${d.texto}</span>
+                    </li>`).join('')}
+                </ol>
+                <div class="wish-final" id="wish-final" hidden>
+                    ${s.final.map(t => `<p>${t}</p>`).join('')}
+                    <p class="letter-sign">${s.firma}</p>
+                </div>
+            </div>`;
         return `
             <div class="santa-letter">
                 <p class="letter-head">${fecha}</p>
@@ -567,6 +593,58 @@ const RAZONES = [
                 $('stamp').hidden = false;
                 lluviaDeCorazones();
             });
+        }
+        if (s.tipo === 'deseos') {
+            const vistos = new Set();
+            const abreEn = Date.parse(s.desbloqueo);
+            const estrellas = secretContent.querySelectorAll('.wish-star');
+            const reloj = $('wish-countdown');
+            const bloqueadas = () => Date.now() < abreEn;
+            // Antes de las doce: estrellas apagadas y cuenta regresiva
+            if (bloqueadas()) {
+                estrellas.forEach(st => { st.classList.add('locked'); st.setAttribute('aria-label', 'Se enciende a las 12:00 de la noche'); });
+                reloj.hidden = false;
+                const dos = (x) => String(x).padStart(2, '0');
+                const tic = () => {
+                    if (!reloj.isConnected) return clearInterval(timer);
+                    const falta = abreEn - Date.now();
+                    if (falta <= 0) {
+                        clearInterval(timer);
+                        reloj.textContent = '¡Feliz año nuevo! 🎆';
+                        $('wish-intro').textContent = s.texto;
+                        estrellas.forEach((st, i) => { st.classList.remove('locked'); st.setAttribute('aria-label', `Descubrir el deseo ${i + 1}`); });
+                        lluviaDeCorazones(['🎆', '✨', '⭐', '❤', '🥂']);
+                        return;
+                    }
+                    const seg = Math.floor(falta / 1000);
+                    reloj.textContent = `Faltan ${dos(Math.floor(seg / 3600))}:${dos(Math.floor(seg / 60) % 60)}:${dos(seg % 60)}`;
+                };
+                const timer = setInterval(tic, 1000);
+                tic();
+            }
+            estrellas.forEach(st => st.addEventListener('click', () => {
+                if (bloqueadas()) {
+                    st.classList.remove('nope'); void st.offsetWidth; st.classList.add('nope');
+                    avisar('Todavía no, mi amor. Se encienden a las 12:00 ❤');
+                    return;
+                }
+                const i = Number(st.dataset.i);
+                if (vistos.has(i)) return;
+                vistos.add(i);
+                st.classList.add('lit');
+                st.setAttribute('aria-label', `Deseo ${i + 1} descubierto`);
+                const fugaz = document.createElement('span');
+                fugaz.className = 'wish-fly';
+                fugaz.textContent = '🌠';
+                st.appendChild(fugaz);
+                setTimeout(() => fugaz.remove(), 1400);
+                $('wish-' + i).hidden = false;
+                if (vistos.size === s.deseos.length) {
+                    $('wish-intro').textContent = 'Los tres van volando hacia el año nuevo. Que se nos cumplan todos.';
+                    $('wish-final').hidden = false;
+                    lluviaDeCorazones(['✨', '⭐', '❤', '🌟', '❤']);
+                }
+            }));
         }
     }
 
