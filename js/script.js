@@ -315,9 +315,12 @@ const ADVIENTO = [
     /* 30 */ { tipo: 'mensaje', titulo: 'Gracias por este año', texto: [
         'Gracias por cada día de este año: por los buenos, que fueron muchísimos, y por los difíciles, que fueron más ligeros porque estabas tú.',
         'Si el próximo año se parece aunque sea un poquito a lo que viví contigo en este, va a ser un gran año.'] },
-    /* 31 */ { tipo: 'deseos', titulo: 'Tres deseos para el año nuevo', texto: 'Llegamos a la última puertita. Antes de que den las doce, pide tres deseos: escríbelos uno por uno y suelta cada uno al cielo con su estrellita.', final: [
-        'Ya están allá arriba. ¿Te acuerdas del papelito del día 19? Hoy también es el día de sacarlo y leerlo juntos.',
-        'Prometo ayudarte a cumplir tus tres deseos y esos tres planes, y muchos más. Feliz año nuevo, mi amor. Nos vemos a las doce, con un beso.'], firma: 'Te amo, Mariana' },
+    /* 31 */ { tipo: 'deseos', titulo: 'Mis tres deseos para el año nuevo', texto: 'Esta noche voy a pedir tres deseos, y los tres son contigo. Toca cada estrella para descubrirlos.', deseos: [
+        { titulo: 'Un año más, juntos', texto: 'Deseo empezar este nuevo año de tu mano, queriéndonos y amándonos cada día.' },
+        { titulo: 'Un pueblito mágico', texto: 'Deseo que hagamos un viaje juntos a un pueblito mágico, a perdernos por sus calles y volver con mil recuerdos.' },
+        { titulo: 'Que nuestro amor crezca', texto: 'Deseo que nuestro joven amor, como un brote de planta, se nutra, crezca y madure, y que siga floreciendo por el resto de nuestras vidas.' }], final: [
+        '¿Te acuerdas del papelito del día 19? Hoy es el día de sacarlo y leerlo juntos, para sumar tus tres planes a mis tres deseos.',
+        'Feliz año nuevo, mi amor. Nos vemos a las doce, con un beso.'], firma: 'Te amo, Mariana' },
 ];
 
 // Razones del frasco (día 3)
@@ -475,15 +478,16 @@ const RAZONES = [
                 <p class="eyebrow">Día ${n} · la última puertita</p>
                 <h3>${s.titulo}</h3>
                 <p id="wish-intro">${s.texto}</p>
-                <div class="wish-stars" aria-hidden="true">
-                    <span class="wish-star">★</span><span class="wish-star">★</span><span class="wish-star">★</span>
+                <div class="wish-stars">${s.deseos.map((d, i) => `
+                    <button class="wish-star" type="button" data-i="${i}" aria-label="Descubrir el deseo ${i + 1}">★</button>`).join('')}
                 </div>
-                <form class="wish-form" id="wish-form">
-                    <label class="wish-label" id="wish-label" for="wish-input">Primer deseo</label>
-                    <textarea id="wish-input" maxlength="200" rows="2" placeholder="Deseo que…"></textarea>
-                    <button class="sign-btn" type="submit">Pedir deseo 🌠</button>
-                </form>
-                <ol class="wish-list" id="wish-list"></ol>
+                <ol class="wish-list">${s.deseos.map((d, i) => `
+                    <li class="wish-item" id="wish-${i}" hidden>
+                        <span class="eyebrow">Deseo ${i + 1}</span>
+                        <b>${d.titulo}</b>
+                        <span>${d.texto}</span>
+                    </li>`).join('')}
+                </ol>
                 <div class="wish-final" id="wish-final" hidden>
                     ${s.final.map(t => `<p>${t}</p>`).join('')}
                     <p class="letter-sign">${s.firma}</p>
@@ -588,42 +592,25 @@ const RAZONES = [
             });
         }
         if (s.tipo === 'deseos') {
-            const CLAVE = 'adviento-deseos-' + ADVIENTO_ANIO;
-            const ORDEN = ['Primer deseo', 'Segundo deseo', 'Tercer deseo'];
-            let deseos = [];
-            try { deseos = JSON.parse(localStorage.getItem(CLAVE) || '[]').slice(0, 3); } catch (e) { deseos = []; }
-            const form = $('wish-form'), input = $('wish-input'), lista = $('wish-list');
-            const estrellas = secretContent.querySelectorAll('.wish-star');
-            const pintar = (animar) => {
-                estrellas.forEach((st, i) => st.classList.toggle('lit', i < deseos.length));
-                lista.innerHTML = deseos.map(() => '<li></li>').join('');
-                lista.querySelectorAll('li').forEach((li, i) => { li.textContent = deseos[i]; });
-                if (deseos.length >= 3) {
-                    form.hidden = true;
-                    $('wish-intro').textContent = 'Tus tres deseos ya van volando. Que se cumplan todos.';
+            const vistos = new Set();
+            secretContent.querySelectorAll('.wish-star').forEach(st => st.addEventListener('click', () => {
+                const i = Number(st.dataset.i);
+                if (vistos.has(i)) return;
+                vistos.add(i);
+                st.classList.add('lit');
+                st.setAttribute('aria-label', `Deseo ${i + 1} descubierto`);
+                const fugaz = document.createElement('span');
+                fugaz.className = 'wish-fly';
+                fugaz.textContent = '🌠';
+                st.appendChild(fugaz);
+                setTimeout(() => fugaz.remove(), 1400);
+                $('wish-' + i).hidden = false;
+                if (vistos.size === s.deseos.length) {
+                    $('wish-intro').textContent = 'Los tres van volando hacia el año nuevo. Que se nos cumplan todos.';
                     $('wish-final').hidden = false;
-                    if (animar) lluviaDeCorazones(['✨', '⭐', '❤', '🌟', '❤']);
-                } else {
-                    $('wish-label').textContent = ORDEN[deseos.length];
+                    lluviaDeCorazones(['✨', '⭐', '❤', '🌟', '❤']);
                 }
-            };
-            form.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const texto = input.value.trim();
-                if (!texto) { input.focus(); form.classList.remove('nope'); void form.offsetWidth; form.classList.add('nope'); return; }
-                // El deseo sale volando como estrella fugaz
-                const vuelo = document.createElement('span');
-                vuelo.className = 'wish-fly';
-                vuelo.textContent = '🌠 ' + texto;
-                form.appendChild(vuelo);
-                setTimeout(() => vuelo.remove(), 1400);
-                deseos.push(texto);
-                try { localStorage.setItem(CLAVE, JSON.stringify(deseos)); } catch (err) { /* sin memoria, no pasa nada */ }
-                input.value = '';
-                pintar(true);
-                if (deseos.length < 3) input.focus();
-            });
-            pintar(false);
+            }));
         }
     }
 
