@@ -246,7 +246,7 @@ function lluviaDeCorazones(simbolos = ['❤', '♥', '❤', '✦']) {
 // Cada puertita se abre en su día (hora de Ciudad de México)
 // y se queda abierta después. Para cambiar una sorpresa, edita
 // su línea en ADVIENTO. Tipos: mensaje, vale, reto y los
-// especiales frasco, pregunta, sobres, pinata, rasca y contrato.
+// especiales frasco, pregunta, sobres, pinata, rasca, contrato y deseos.
 // =========================================================
 const ADVIENTO_ANIO = 2026;
 const ADVIENTO_ZONA = 'America/Mexico_City';
@@ -315,9 +315,9 @@ const ADVIENTO = [
     /* 30 */ { tipo: 'mensaje', titulo: 'Gracias por este año', texto: [
         'Gracias por cada día de este año: por los buenos, que fueron muchísimos, y por los difíciles, que fueron más ligeros porque estabas tú.',
         'Si el próximo año se parece aunque sea un poquito a lo que viví contigo en este, va a ser un gran año.'] },
-    /* 31 */ { tipo: 'mensaje', titulo: 'La última puertita', texto: [
-        'Llegamos al final del calendario, pero no al final de nada. ¿Te acuerdas del papelito del día 19? Hoy es el día de sacarlo y leerlo juntos.',
-        'Prometo que vamos a cumplir esos tres planes y muchos más. Feliz año nuevo, mi amor. Nos vemos a las doce, con un beso.'], firma: 'Te amo, Mariana', corazones: true },
+    /* 31 */ { tipo: 'deseos', titulo: 'Tres deseos para el año nuevo', texto: 'Llegamos a la última puertita. Antes de que den las doce, pide tres deseos: escríbelos uno por uno y suelta cada uno al cielo con su estrellita.', final: [
+        'Ya están allá arriba. ¿Te acuerdas del papelito del día 19? Hoy también es el día de sacarlo y leerlo juntos.',
+        'Prometo ayudarte a cumplir tus tres deseos y esos tres planes, y muchos más. Feliz año nuevo, mi amor. Nos vemos a las doce, con un beso.'], firma: 'Te amo, Mariana' },
 ];
 
 // Razones del frasco (día 3)
@@ -348,7 +348,7 @@ const RAZONES = [
     const grid = document.getElementById('advent-grid');
     if (!grid) return;
 
-    const ICONOS = { mensaje: '💌', vale: '🎟️', reto: '⭐', frasco: '🫙', pregunta: '💭', sobres: '✉️', pinata: '🪅', rasca: '🍀', contrato: '📜' };
+    const ICONOS = { mensaje: '💌', vale: '🎟️', reto: '⭐', frasco: '🫙', pregunta: '💭', sobres: '✉️', pinata: '🪅', rasca: '🍀', contrato: '📜', deseos: '🌠' };
     const GUARDADO = 'adviento-abiertas-' + ADVIENTO_ANIO;
     const hint = document.getElementById('advent-hint');
     const progreso = document.getElementById('advent-progress');
@@ -470,6 +470,25 @@ const RAZONES = [
                 <button class="sign-btn" id="sign-btn" type="button">Firmar ✍️</button>
                 <span class="stamp" id="stamp" hidden>Aprobado ❤</span>
             </div>`;
+        if (s.tipo === 'deseos') return `
+            <div class="special wishes">
+                <p class="eyebrow">Día ${n} · la última puertita</p>
+                <h3>${s.titulo}</h3>
+                <p id="wish-intro">${s.texto}</p>
+                <div class="wish-stars" aria-hidden="true">
+                    <span class="wish-star">★</span><span class="wish-star">★</span><span class="wish-star">★</span>
+                </div>
+                <form class="wish-form" id="wish-form">
+                    <label class="wish-label" id="wish-label" for="wish-input">Primer deseo</label>
+                    <textarea id="wish-input" maxlength="200" rows="2" placeholder="Deseo que…"></textarea>
+                    <button class="sign-btn" type="submit">Pedir deseo 🌠</button>
+                </form>
+                <ol class="wish-list" id="wish-list"></ol>
+                <div class="wish-final" id="wish-final" hidden>
+                    ${s.final.map(t => `<p>${t}</p>`).join('')}
+                    <p class="letter-sign">${s.firma}</p>
+                </div>
+            </div>`;
         return `
             <div class="santa-letter">
                 <p class="letter-head">${fecha}</p>
@@ -567,6 +586,44 @@ const RAZONES = [
                 $('stamp').hidden = false;
                 lluviaDeCorazones();
             });
+        }
+        if (s.tipo === 'deseos') {
+            const CLAVE = 'adviento-deseos-' + ADVIENTO_ANIO;
+            const ORDEN = ['Primer deseo', 'Segundo deseo', 'Tercer deseo'];
+            let deseos = [];
+            try { deseos = JSON.parse(localStorage.getItem(CLAVE) || '[]').slice(0, 3); } catch (e) { deseos = []; }
+            const form = $('wish-form'), input = $('wish-input'), lista = $('wish-list');
+            const estrellas = secretContent.querySelectorAll('.wish-star');
+            const pintar = (animar) => {
+                estrellas.forEach((st, i) => st.classList.toggle('lit', i < deseos.length));
+                lista.innerHTML = deseos.map(() => '<li></li>').join('');
+                lista.querySelectorAll('li').forEach((li, i) => { li.textContent = deseos[i]; });
+                if (deseos.length >= 3) {
+                    form.hidden = true;
+                    $('wish-intro').textContent = 'Tus tres deseos ya van volando. Que se cumplan todos.';
+                    $('wish-final').hidden = false;
+                    if (animar) lluviaDeCorazones(['✨', '⭐', '❤', '🌟', '❤']);
+                } else {
+                    $('wish-label').textContent = ORDEN[deseos.length];
+                }
+            };
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const texto = input.value.trim();
+                if (!texto) { input.focus(); form.classList.remove('nope'); void form.offsetWidth; form.classList.add('nope'); return; }
+                // El deseo sale volando como estrella fugaz
+                const vuelo = document.createElement('span');
+                vuelo.className = 'wish-fly';
+                vuelo.textContent = '🌠 ' + texto;
+                form.appendChild(vuelo);
+                setTimeout(() => vuelo.remove(), 1400);
+                deseos.push(texto);
+                try { localStorage.setItem(CLAVE, JSON.stringify(deseos)); } catch (err) { /* sin memoria, no pasa nada */ }
+                input.value = '';
+                pintar(true);
+                if (deseos.length < 3) input.focus();
+            });
+            pintar(false);
         }
     }
 
