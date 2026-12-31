@@ -157,6 +157,11 @@ button { font: inherit; color: inherit; }
         radial-gradient(1px 1px at 35% 45%, #fff, transparent);
     animation: twinkle 4s ease-in-out infinite alternate;
 }
+/* Antes de las 00:00 */
+.wish-star.locked { color: rgba(247, 215, 116, 0.15); animation: none; cursor: not-allowed; }
+.wish-star.locked.nope { animation: nope 0.4s; }
+.wish-countdown { margin-top: 12px; font-family: var(--font-body); font-size: 1.1rem; font-weight: 600; letter-spacing: 3px; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
+.wish-countdown[hidden] { display: none; }
 @keyframes twinkle { from { opacity: 0.55; } to { opacity: 1; } }
 .moon {
     position: absolute;

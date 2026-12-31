@@ -315,12 +315,14 @@ const ADVIENTO = [
     /* 30 */ { tipo: 'mensaje', titulo: 'Gracias por este año', texto: [
         'Gracias por cada día de este año: por los buenos, que fueron muchísimos, y por los difíciles, que fueron más ligeros porque estabas tú.',
         'Si el próximo año se parece aunque sea un poquito a lo que viví contigo en este, va a ser un gran año.'] },
-    /* 31 */ { tipo: 'deseos', titulo: 'Mis tres deseos para el año nuevo', texto: 'Esta noche voy a pedir tres deseos, y los tres son contigo. Toca cada estrella para descubrirlos.', deseos: [
+    /* 31 */ { tipo: 'deseos', titulo: 'Mis tres deseos para el año nuevo', texto: 'Esta noche voy a pedir tres deseos, y los tres son contigo. Toca cada estrella para descubrirlos.', espera: 'Esta noche voy a pedir tres deseos, y los tres son contigo. Las estrellas se encienden a las 12:00 de la noche. Vuelve a esta puertita cuando empiece el año.',
+        // Las 00:00 del 1 de enero en Ciudad de México (UTC-6)
+        desbloqueo: '2027-01-01T06:00:00Z', deseos: [
         { titulo: 'Un año más, juntos', texto: 'Deseo empezar este nuevo año de tu mano, queriéndonos y amándonos cada día.' },
         { titulo: 'Un pueblito mágico', texto: 'Deseo que hagamos un viaje juntos a un pueblito mágico, a perdernos por sus calles y volver con mil recuerdos.' },
         { titulo: 'Que nuestro amor crezca', texto: 'Deseo que nuestro joven amor, como un brote de planta, se nutra, crezca y madure, y que siga floreciendo por el resto de nuestras vidas.' }], final: [
         '¿Te acuerdas del papelito del día 19? Hoy es el día de sacarlo y leerlo juntos, para sumar tus tres planes a mis tres deseos.',
-        'Feliz año nuevo, mi amor. Nos vemos a las doce, con un beso.'], firma: 'Te amo, Mariana' },
+        'Feliz año nuevo, mi amor. Que este beso de las doce sea el primero de muchos años juntos.'], firma: 'Te amo, Mariana' },
 ];
 
 // Razones del frasco (día 3)
@@ -477,7 +479,8 @@ const RAZONES = [
             <div class="special wishes">
                 <p class="eyebrow">Día ${n} · la última puertita</p>
                 <h3>${s.titulo}</h3>
-                <p id="wish-intro">${s.texto}</p>
+                <p id="wish-intro">${Date.now() < Date.parse(s.desbloqueo) ? s.espera : s.texto}</p>
+                <p class="wish-countdown" id="wish-countdown" hidden></p>
                 <div class="wish-stars">${s.deseos.map((d, i) => `
                     <button class="wish-star" type="button" data-i="${i}" aria-label="Descubrir el deseo ${i + 1}">★</button>`).join('')}
                 </div>
@@ -593,7 +596,38 @@ const RAZONES = [
         }
         if (s.tipo === 'deseos') {
             const vistos = new Set();
-            secretContent.querySelectorAll('.wish-star').forEach(st => st.addEventListener('click', () => {
+            const abreEn = Date.parse(s.desbloqueo);
+            const estrellas = secretContent.querySelectorAll('.wish-star');
+            const reloj = $('wish-countdown');
+            const bloqueadas = () => Date.now() < abreEn;
+            // Antes de las doce: estrellas apagadas y cuenta regresiva
+            if (bloqueadas()) {
+                estrellas.forEach(st => { st.classList.add('locked'); st.setAttribute('aria-label', 'Se enciende a las 12:00 de la noche'); });
+                reloj.hidden = false;
+                const dos = (x) => String(x).padStart(2, '0');
+                const tic = () => {
+                    if (!reloj.isConnected) return clearInterval(timer);
+                    const falta = abreEn - Date.now();
+                    if (falta <= 0) {
+                        clearInterval(timer);
+                        reloj.textContent = '¡Feliz año nuevo! 🎆';
+                        $('wish-intro').textContent = s.texto;
+                        estrellas.forEach((st, i) => { st.classList.remove('locked'); st.setAttribute('aria-label', `Descubrir el deseo ${i + 1}`); });
+                        lluviaDeCorazones(['🎆', '✨', '⭐', '❤', '🥂']);
+                        return;
+                    }
+                    const seg = Math.floor(falta / 1000);
+                    reloj.textContent = `Faltan ${dos(Math.floor(seg / 3600))}:${dos(Math.floor(seg / 60) % 60)}:${dos(seg % 60)}`;
+                };
+                const timer = setInterval(tic, 1000);
+                tic();
+            }
+            estrellas.forEach(st => st.addEventListener('click', () => {
+                if (bloqueadas()) {
+                    st.classList.remove('nope'); void st.offsetWidth; st.classList.add('nope');
+                    avisar('Todavía no, mi amor. Se encienden a las 12:00 ❤');
+                    return;
+                }
                 const i = Number(st.dataset.i);
                 if (vistos.has(i)) return;
                 vistos.add(i);
